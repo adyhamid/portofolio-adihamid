@@ -535,7 +535,13 @@
     }).join("");
 
     document.getElementById("contact-links").innerHTML = p.links.map(l => `
-      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">${l.label} ↗</a>
+      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">
+        <span>${l.label}</span>
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7" />
+          <path d="M8 7h9v9" />
+        </svg>
+      </a>
     `).join("");
 
     document.getElementById("copy-cv-email").addEventListener("click", async () => {
