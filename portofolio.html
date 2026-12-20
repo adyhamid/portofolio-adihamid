@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portofolio Karya — Adi Hamid</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070312;
+      color: #f8f7ff;
+      overflow-x: hidden;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    .neon-aura {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .aura-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(105px);
+      opacity: 0.62;
+    }
+    .aura-1 {
+      width: 740px;
+      height: 380px;
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.85), rgba(109, 40, 217, 0.28) 62%, transparent 80%);
+    }
+    .aura-2 {
+      width: 460px;
+      height: 460px;
+      bottom: -150px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(217, 70, 239, 0.38), rgba(79, 70, 229, 0.18) 65%, transparent 80%);
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(24, 15, 46, 0.82), rgba(10, 8, 22, 0.94));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card:hover {
+      border-color: rgba(232, 121, 249, 0.68);
+      box-shadow: 0 22px 60px rgba(168, 85, 247, 0.24);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-fuchsia-500/35 selection:text-fuchsia-100">
+  <div class="neon-aura" aria-hidden="true">
+    <div class="aura-orb aura-1"></div>
+    <div class="aura-orb aura-2"></div>
+  </div>
+
+  <!-- Topbar -->
+  <header class="sticky top-3 z-40 px-4 pt-2.5">
+    <div class="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-fuchsia-300/25 bg-zinc-950/75 px-4 py-2 backdrop-blur-xl">
+      <a href="index.html" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-fuchsia-100 transition">
+        <span>←</span>
+        <span>CV &amp; Profil</span>
+      </a>
+      <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-fuchsia-200/90">Architectural Index</span>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6">
+    <!-- Kotak Judul Rata Tengah -->
+    <section class="glass-card rounded-[2rem] px-6 py-8 text-center sm:px-10 sm:py-11">
+      <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-fuchsia-300">Adi Hamid · Karya Nyata</p>
+      <h1 class="mt-2.5 text-3xl font-semibold tracking-tight text-white sm:text-5xl">Portofolio Karya.</h1>
+      <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-purple-100/75 sm:text-base">
+        Komposisi ruang modular: perpaduan kartu lebar, vertikal, dan persegi dengan pratinjau karya serta kurasi reviewer.
+      </p>
+    </section>
+
+    <!-- Filter Rata Mendatar di Bawah Kotak Judul -->
+    <div class="mt-5 overflow-x-auto pb-1">
+      <div id="filter-bar" class="mx-auto flex w-max items-center justify-center gap-2"></div>
+    </div>
+
+    <!-- Bento Grid Karya -->
+    <section class="mt-6">
+      <div id="portfolio-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-12 lg:grid-flow-dense"></div>
+    </section>
+  </main>
+
+  <!-- Modal Detail -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+    <div class="glass-card relative w-full max-w-xl overflow-hidden rounded-3xl">
+      <div id="modal-artwork" class="h-56 w-full"></div>
+      <div class="p-6 sm:p-7">
+        <button id="close-modal" type="button" class="absolute right-4 top-4 rounded-full border border-white/20 bg-zinc-950/80 px-3 py-1 text-xs text-white hover:bg-zinc-900">
+          Tutup ✕
+        </button>
+        <p id="modal-meta" class="font-mono text-[11px] text-fuchsia-300"></p>
+        <h3 id="modal-title" class="mt-1.5 text-2xl font-semibold text-white"></h3>
+        <div id="modal-role" class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-purple-200/75"></div>
+        <p id="modal-summary" class="mt-3.5 text-sm leading-relaxed text-zinc-200"></p>
+        <ul id="modal-highlights" class="mt-4 space-y-1.5 text-xs text-purple-100/85"></ul>
+        <div id="modal-actions" class="mt-6 flex flex-wrap gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PORTFOLIO_ITEMS = [
+      {
+        id: "jpai-research",
+        title: "Naskah J-PAI (Sosiologi Pendidikan)",
+        category: "Riset",
+        year: "2026",
+        role: "Penulis Utama",
+        rating: 5,
+        reviewer: "Reviewer Akademik",
+        bento: "lg:col-span-7",
+        artHeight: "h-56 sm:h-64",
+        mockup: "paper",
+        docLabel: "MANUSKRIP · SINTA 2",
+        docHeading: "Hermeneutika & Nilai Pendidikan Islam",
+        docSub: "Kajian kepustakaan · Awaiting assignment",
+        cover: "",
+        summary: "Artikel kajian kepustakaan dengan pendekatan hermeneutik-filosofis mengenai pendidikan dan nilai kehidupan.",
+        highlights: ["Tinjauan literatur terkurasi", "Target publikasi jurnal nasional"],
+        proofUrl: "",
+        proofLabel: "Buka Naskah"
+      },
+      {
+        id: "visual-identity",
+        title: "Banner SEMINAR HASIL & Wisuda",
+        category: "Desain",
+        year: "2025–2026",
+        role: "Kreator Visual",
+        rating: 5,
+        reviewer: "Tim Publikasi",
+        bento: "lg:col-span-5 lg:row-span-2",
+        artHeight: "h-72 lg:h-[calc(100%-8.5rem)]",
+        mockup: "poster",
+        docLabel: "BRAND KIT",
+        docHeading: "SEMINAR HASIL · IMM Korkom",
+        docSub: "Identitas visual & materi publikasi",
+        cover: "",
+        summary: "Materi visual seminar hasil, pengumuman kelulusan, dan publikasi organisasi.",
+        highlights: ["Identitas visual konsisten", "Siap cetak & digital"],
+        proofUrl: "",
+        proofLabel: "Buka Galeri"
+      },
+      {
+        id: "ukm-hw-modul",
+        title: "Deck & Modul UKM HW UNIMMA",
+        category: "Kepemimpinan",
+        year: "2025–2026",
+        role: "Ketua Umum & Pemateri",
+        rating: 5,
+        reviewer: "Pembina Kader",
+        bento: "lg:col-span-7",
+        artHeight: "h-52",
+        mockup: "slide",
+        docLabel: "SLIDE 01 / 24",
+        docHeading: "Birokrasi & Kepanduan Kader",
+        docSub: "Kemah kenaikan tingkat & kelas tamu",
+        cover: "",
+        summary: "Alur kaderisasi, birokrasi, dan materi kenaikan tingkat untuk mahasiswa serta pelajar.",
+        highlights: ["Digunakan di agenda kampus & sekolah mitra", "Arsip silabus dan slide"],
+        proofUrl: "",
+        proofLabel: "Buka Modul"
+      },
+      {
+        id: "network-infra",
+        title: "Topologi MikroTik, OpenWrt & PoE",
+        category: "Teknis",
+        year: "2026",
+        role: "Administrator Teknis",
+        rating: 5,
+        reviewer: "Peer Reviewer",
+        bento: "lg:col-span-6",
+        artHeight: "h-52",
+        mockup: "terminal",
+        docLabel: "NET-OPS",
+        docHeading: "hAP lite → MR3420 → AP PoE",
+        docSub: "Routing multi-perangkat & validasi data",
+        cover: "",
+        summary: "Routing MikroTik, OpenWrt/ROOter, AP outdoor PoE, serta validasi spreadsheet.",
+        highlights: ["Stabilitas multi-perangkat", "Troubleshooting & otomasi"],
+        proofUrl: "",
+        proofLabel: "Buka Catatan"
+      },
+      {
+        id: "kti-poster",
+        title: "Poster & KTI Nasional / Internasional",
+        category: "Riset",
+        year: "2024–2025",
+        role: "Peserta / Penulis",
+        rating: 5,
+        reviewer: "Juri & Mentor",
+        bento: "lg:col-span-6",
+        artHeight: "h-52",
+        mockup: "poster",
+        docLabel: "POSTER & KTI",
+        docHeading: "IOU · PCIM Pakistan · Dandim Cup",
+        docSub: "Kompetisi ilmiah & kejuaraan",
+        cover: "",
+        summary: "Partisipasi KTI (IOU & PCIM Pakistan) serta kompetisi poster dan kejuaraan.",
+        highlights: ["Adaptasi riset ke infografis", "Sertifikat & naskah final"],
+        proofUrl: "",
+        proofLabel: "Buka Arsip"
+      },
+      {
+        id: "fmb-governance",
+        title: "Laporan & Proker FMB UNIMMA",
+        category: "Kepemimpinan",
+        year: "2025–2026",
+        role: "Ketua Umum",
+        rating: 5,
+        reviewer: "Evaluasi Organisasi",
+        bento: "lg:col-span-5",
+        artHeight: "h-48",
+        mockup: "paper",
+        docLabel: "DOKUMEN KERJA",
+        docHeading: "Kalender & Evaluasi Divisi",
+        docSub: "Minat bakat, koordinasi, & rekap periode",
+        cover: "",
+        summary: "Koordinasi lintas divisi, pengembangan minat bakat, dan rekap evaluasi periode.",
+        highlights: ["Kalender kerja terstruktur", "Arsip berita acara & capaian"],
+        proofUrl: "",
+        proofLabel: "Buka LPJ"
+      },
+      {
+        id: "media-internship",
+        title: "Magang LPPL TV & PPLP Muntilan",
+        category: "Desain",
+        year: "2025–2026",
+        role: "Praktikan",
+        rating: 5,
+        reviewer: "Supervisor Lapangan",
+        bento: "lg:col-span-7",
+        artHeight: "h-48",
+        mockup: "slide",
+        docLabel: "FIELD LOG",
+        docHeading: "Penyiaran & Praktik Mengajar",
+        docSub: "Temanggung TV · SMA Muh 1 Muntilan",
+        cover: "",
+        summary: "LPPL Temanggung TV dan PPLP SMA Muhammadiyah 1 Muntilan.",
+        highlights: ["Alur produksi konten", "Catatan refleksi lapangan"],
+        proofUrl: "",
+        proofLabel: "Buka Bukti"
+      }
+    ];
+
+    const categories = ["Semua", "Riset", "Kepemimpinan", "Desain", "Teknis"];
+    let activeCategory = "Semua";
+
+    function renderStars(rating = 5) {
+      return `<span class="tracking-tight text-amber-300" aria-label="${rating} dari 5 bintang">${"★".repeat(rating)}</span>`;
+    }
+
+    function buildMockupHtml(item) {
+      if (item.cover && item.cover.trim()) {
+        return `<img src="${item.cover}" alt="${item.title}" class="h-full w-full object-cover" />`;
+      }
+
+      if (item.mockup === "paper") {
+        return `
+          <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-950 via-zinc-950 to-fuchsia-950/60 p-4">
+            <div class="flex h-full w-full flex-col justify-between rounded-xl border border-white/15 bg-zinc-900/95 p-4 shadow-2xl">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2 font-mono text-[9px] text-fuchsia-300">
+                <span>${item.docLabel}</span>
+                <span>${item.year}</span>
+              </div>
+              <div class="my-auto py-2">
+                <p class="text-xs font-semibold leading-snug text-white sm:text-sm">${item.docHeading}</p>
+                <p class="mt-1 text-[10px] text-zinc-400">${item.docSub}</p>
+              </div>
+              <div class="space-y-1.5">
+                <div class="h-1.5 w-full rounded bg-white/15"></div>
+                <div class="h-1.5 w-4/5 rounded bg-fuchsia-400/25"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.mockup === "slide") {
+        return `
+          <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-fuchsia-900/50 via-zinc-950 to-indigo-950 p-4">
+            <div class="flex h-full w-full flex-col justify-between rounded-xl border border-fuchsia-300/30 bg-gradient-to-tr from-zinc-950 via-violet-950/70 to-fuchsia-700/40 p-4 shadow-2xl">
+              <span class="w-fit rounded bg-white/15 px-2 py-0.5 font-mono text-[9px] text-fuchsia-100">${item.docLabel}</span>
+              <div>
+                <p class="text-sm font-semibold leading-tight text-white sm:text-base">${item.docHeading}</p>
+                <p class="mt-1 text-[10px] text-purple-200/80">${item.docSub}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.mockup === "poster") {
+        return `
+          <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-950/70 via-zinc-950 to-fuchsia-950/70 p-4">
+            <div class="flex h-full w-full max-w-[230px] flex-col justify-between rounded-xl border border-pink-300/35 bg-gradient-to-b from-fuchsia-600/45 via-purple-950 to-black p-4 text-center shadow-2xl">
+              <span class="font-mono text-[9px] tracking-[0.2em] text-pink-200">${item.docLabel}</span>
+              <p class="my-auto text-sm font-bold leading-snug text-white">${item.docHeading}</p>
+              <span class="text-[10px] text-purple-200/75">${item.docSub}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex h-full w-full items-center justify-center bg-zinc-950 p-4">
+          <div class="flex h-full w-full flex-col justify-between rounded-xl border border-emerald-400/25 bg-[#090d16] p-4 font-mono shadow-2xl">
+            <div class="flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-rose-400/80"></span>
+              <span class="h-2 w-2 rounded-full bg-amber-300/80"></span>
+              <span class="h-2 w-2 rounded-full bg-emerald-400/80"></span>
+              <span class="ml-2 text-[9px] text-emerald-300/80">${item.docLabel}</span>
+            </div>
+            <div class="my-auto py-2">
+              <p class="text-xs font-semibold text-emerald-200 sm:text-sm">$ ${item.docHeading}</p>
+              <p class="mt-1 text-[10px] text-zinc-400">${item.docSub}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filter-bar");
+      bar.innerHTML = categories.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button type="button" data-cat="${cat}" class="filter-btn whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium transition ${
+            active
+              ? "border-white bg-white text-zinc-950"
+              : "border-fuchsia-300/25 bg-zinc-950/65 text-purple-100 hover:border-fuchsia-300/60"
+          }">${cat}</button>
+        `;
+      }).join("");
+
+      bar.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const isAll = activeCategory === "Semua";
+      const list = isAll
+        ? PORTFOLIO_ITEMS
+        : PORTFOLIO_ITEMS.filter(i => i.category === activeCategory);
+
+      document.getElementById("portfolio-grid").innerHTML = list.map(item => {
+        const colClass = isAll ? item.bento : "lg:col-span-6";
+        const heightClass = isAll ? item.artHeight : "h-52";
+        const rating = item.rating || 5;
+        const reviewer = item.reviewer || "Reviewer";
+
+        return `
+          <article class="glass-card group flex flex-col overflow-hidden rounded-3xl transition ${colClass}">
+            <button type="button" data-id="${item.id}" class="open-modal block w-full overflow-hidden text-left ${heightClass}">
+              <div class="h-full w-full transition duration-500 group-hover:scale-[1.03]">
+                ${buildMockupHtml(item)}
+              </div>
+            </button>
+            <div class="mt-auto flex flex-col gap-3 p-5">
+              <div class="flex items-start justify-between gap-3">
+                <button type="button" data-id="${item.id}" class="open-modal min-w-0 text-left">
+                  <h2 class="truncate text-base font-semibold text-white group-hover:text-fuchsia-200 transition">${item.title}</h2>
+                  <p class="mt-0.5 text-xs text-purple-200/65">${item.category} · ${item.role}</p>
+                </button>
+                ${item.proofUrl
+                  ? `<a href="${item.proofUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-full border border-emerald-300/40 bg-emerald-400/15 px-3 py-1 text-[11px] font-medium text-emerald-200 hover:bg-emerald-400/25">Bukti ↗</a>`
+                  : `<button type="button" data-id="${item.id}" class="open-modal shrink-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] text-purple-100 hover:border-fuchsia-300/50">Lihat</button>`
+                }
+              </div>
+
+              <div class="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px]">
+                <div class="flex items-center gap-1.5">
+                  ${renderStars(rating)}
+                  <span class="font-mono text-amber-200/90">${rating}.0</span>
+                </div>
+                <span class="text-purple-200/65">${reviewer}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    const modal = document.getElementById("detail-modal");
+    function openModal(id) {
+      const item = PORTFOLIO_ITEMS.find(i => i.id === id);
+      if (!item) return;
+      const rating = item.rating || 5;
+      const reviewer = item.reviewer || "Reviewer";
+
+      document.getElementById("modal-artwork").innerHTML = buildMockupHtml(item);
+      document.getElementById("modal-meta").textContent = `${item.category} · ${item.year}`;
+      document.getElementById("modal-title").textContent = item.title;
+      document.getElementById("modal-role").innerHTML = `
+        <span>Peran: ${item.role}</span>
+        <span>·</span>
+        ${renderStars(rating)}
+        <span class="font-mono text-amber-200/90">${rating}.0</span>
+        <span class="text-purple-200/60">(${reviewer})</span>
+      `;
+      document.getElementById("modal-summary").textContent = item.summary;
+      document.getElementById("modal-highlights").innerHTML = (item.highlights || [])
+        .map(h => `<li class="flex items-start gap-2"><span class="text-fuchsia-300">✦</span><span>${h}</span></li>`)
+        .join("");
+      document.getElementById("modal-actions").innerHTML = item.proofUrl
+        ? `<a href="${item.proofUrl}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-white px-5 py-2 text-xs font-semibold text-zinc-950 hover:bg-fuchsia-100">${item.proofLabel} ↗</a>`
+        : `<span class="text-xs text-purple-200/70">Isi tautan bukti pada properti <code>proofUrl</code>.</span>`;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest(".open-modal");
+      if (trigger) openModal(trigger.dataset.id);
+      if (e.target === modal || e.target.closest("#close-modal")) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    });
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
