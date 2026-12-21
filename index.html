@@ -199,10 +199,10 @@
         </div>
       </div>
 
-      <!-- Photo Card: Atas transparan, foto di atas kotak miring, teks di kolom kanan -->
-      <div class="relative col-span-5 w-full max-w-[310px] justify-self-end lg:col-span-4">
+      <!-- Photo Card: Atas transparan, foto di kanan, putih miring + neon ungu, teks di kiri bawah -->
+      <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
         <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
-          <!-- 1. Kotak putih miring + neon ungu (paling belakang) -->
+          <!-- 1. Kotak putih miring + neon ungu di bagian bawah -->
           <div
             class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[32%]"
             aria-hidden="true"
@@ -223,7 +223,7 @@
             </svg>
           </div>
 
-          <!-- 2. Foto profil utuh (di atas kotak putih miring) -->
+          <!-- 2. Foto profil utuh -->
           <img
             id="profile-photo"
             src="profile.png"
@@ -232,13 +232,12 @@
             onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
           />
 
-          <!-- 3. Teks di area putih sebelah kanan (grid 2 kolom: kiri kosong untuk foto, kanan untuk teks) -->
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 grid h-[26%] grid-cols-12 items-end px-2 pb-2 sm:px-3 sm:pb-3">
-            <div class="col-span-5"></div>
-            <div class="col-span-7 min-w-0 text-right leading-tight text-zinc-950">
+          <!-- 3. Teks di area putih sebelah KIRI bawah (sesuai coretan) -->
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[28%] items-end justify-start px-3 pb-2.5 sm:px-4 sm:pb-3.5">
+            <div class="w-[52%] min-w-0 text-left leading-tight text-zinc-950">
               <div id="card-name" class="truncate text-xs font-bold tracking-tight sm:text-base"></div>
               <div id="card-role" class="truncate text-[9px] font-medium text-zinc-700 sm:text-xs"></div>
-              <div id="card-origin" class="mt-0.5 ml-auto inline-flex w-fit items-center rounded-full bg-fuchsia-500/15 px-1.5 py-0.5 font-mono text-[8px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:text-[10px]"></div>
+              <div id="card-origin" class="mt-1 inline-flex w-fit items-center rounded-full bg-fuchsia-500/15 px-1.5 py-0.5 font-mono text-[8px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:text-[10px]"></div>
             </div>
           </div>
 
