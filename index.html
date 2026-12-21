@@ -199,38 +199,49 @@
         </div>
       </div>
 
-      <!-- Photo Card: Tanpa bingkai kotak, atas transparan tembus neon, foto utuh + putih miring di bawah -->
-      <div class="relative col-span-5 w-full max-w-[300px] justify-self-end lg:col-span-4">
-        <div class="relative w-full overflow-visible bg-transparent">
-          <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
-            <img
-              id="profile-photo"
-              src="profile.png"
-              alt="Foto Profil Adi Hamid"
-              class="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
-              onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
-            />
+      <!-- Photo Card: Atas transparan, foto utuh, neon ungu hanya di kotak putih miring + teks di kanan -->
+      <div class="relative col-span-5 w-full max-w-[310px] justify-self-end lg:col-span-4">
+        <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
+          <!-- Foto profil utuh tanpa bingkai kotak -->
+          <img
+            id="profile-photo"
+            src="profile.png"
+            alt="Foto Profil Adi Hamid"
+            class="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
+            onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
+          />
 
-            <!-- Background putih miring di bawah (di belakang foto bagian bawah, atas tetap transparan) -->
-            <div
-              class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[34%] rounded-b-xl bg-white shadow-[0_10px_28px_rgba(0,0,0,0.25)]"
-              style="clip-path: polygon(0 28%, 100% 0, 100% 100%, 0 100%);"
-              aria-hidden="true"
-            ></div>
+          <!-- Kotak putih miring + bingkai neon ungu (hanya di bagian bawah, tidak mengelilingi foto) -->
+          <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[32%]"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              class="h-full w-full overflow-visible drop-shadow-[0_0_16px_rgba(192,132,252,0.75)]"
+            >
+              <polygon
+                points="0,28 100,0 100,100 0,100"
+                fill="#ffffff"
+                stroke="#d8b4fe"
+                stroke-width="2.2"
+                vector-effect="non-scaling-stroke"
+                stroke-linejoin="round"
+              />
+            </svg>
 
-            <!-- Teks di area putih sebelah kanan bawah -->
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-end px-2.5 pb-2 pt-8 sm:px-3.5 sm:pb-3">
-              <div class="w-[52%] text-right leading-tight text-zinc-950">
-                <div id="card-name" class="truncate text-xs font-bold tracking-tight sm:text-base"></div>
-                <div id="card-role" class="truncate text-[9px] font-medium text-zinc-700 sm:text-xs"></div>
-                <div id="card-origin" class="mt-0.5 inline-flex items-center rounded-full bg-zinc-950/10 px-1.5 py-0.5 font-mono text-[8px] font-semibold text-zinc-900 sm:text-[10px]"></div>
-              </div>
+            <!-- Teks di sebelah kanan area putih miring -->
+            <div class="absolute inset-y-0 right-0 flex w-[54%] flex-col justify-end px-2.5 pb-2.5 text-right leading-tight text-zinc-950 sm:px-3.5 sm:pb-3">
+              <div id="card-name" class="truncate text-xs font-bold tracking-tight sm:text-base"></div>
+              <div id="card-role" class="truncate text-[9px] font-medium text-zinc-700 sm:text-xs"></div>
+              <div id="card-origin" class="mt-0.5 ml-auto inline-flex w-fit items-center rounded-full bg-fuchsia-500/15 px-1.5 py-0.5 font-mono text-[8px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:text-[10px]"></div>
             </div>
+          </div>
 
-            <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-700/50 via-violet-950 to-black p-3 text-center sm:p-5">
-              <div id="fallback-initials" class="flex h-10 w-10 items-center justify-center rounded-xl border border-fuchsia-300/50 bg-fuchsia-500/30 text-sm font-semibold text-white sm:h-14 sm:w-14 sm:rounded-2xl sm:text-lg"></div>
-              <p class="mt-2 text-[10px] text-purple-200/80 sm:text-[11px]">Letakkan <code class="text-fuchsia-200">profile.png</code> di folder yang sama</p>
-            </div>
+          <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-700/50 via-violet-950 to-black p-3 text-center sm:p-5">
+            <div id="fallback-initials" class="flex h-10 w-10 items-center justify-center rounded-xl border border-fuchsia-300/50 bg-fuchsia-500/30 text-sm font-semibold text-white sm:h-14 sm:w-14 sm:rounded-2xl sm:text-lg"></div>
+            <p class="mt-2 text-[10px] text-purple-200/80 sm:text-[11px]">Letakkan <code class="text-fuchsia-200">profile.png</code> di folder yang sama</p>
           </div>
         </div>
       </div>
