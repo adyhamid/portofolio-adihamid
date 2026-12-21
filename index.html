@@ -202,21 +202,41 @@
       <!-- Photo Card: Atas transparan, foto di kanan, putih miring + neon ungu, teks di kiri bawah -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
         <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
-          <!-- 1. Kotak putih miring + neon ungu di bagian bawah -->
+          <!-- 1. Kotak putih miring + garis neon ungu di sekelilingnya -->
           <div
             class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[32%]"
             aria-hidden="true"
           >
+            <!-- Dasar putih miring -->
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
-              class="h-full w-full overflow-visible drop-shadow-[0_0_16px_rgba(192,132,252,0.75)]"
+              class="h-full w-full overflow-visible"
             >
               <polygon
                 points="0,28 100,0 100,100 0,100"
                 fill="#ffffff"
-                stroke="#d8b4fe"
-                stroke-width="2.2"
+              />
+            </svg>
+
+            <!-- Garis neon ungu + glow di sekeliling kotak putih -->
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              class="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible drop-shadow-[0_0_12px_rgba(217,70,239,0.95)] drop-shadow-[0_0_24px_rgba(168,85,247,0.75)]"
+            >
+              <defs>
+                <linearGradient id="neonWhiteBoxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f5d0fe" />
+                  <stop offset="50%" stop-color="#d946ef" />
+                  <stop offset="100%" stop-color="#8b5cf6" />
+                </linearGradient>
+              </defs>
+              <polygon
+                points="0,28 100,0 100,100 0,100"
+                fill="none"
+                stroke="url(#neonWhiteBoxGrad)"
+                stroke-width="3"
                 vector-effect="non-scaling-stroke"
                 stroke-linejoin="round"
               />
