@@ -199,10 +199,10 @@
         </div>
       </div>
 
-      <!-- Photo Card: Atas transparan, foto di kanan, putih miring penuh + neon ungu tajam, teks di kiri bawah -->
+      <!-- Photo Card: Atas transparan, foto di kanan, putih miring penuh + garis neon ungu solid, teks di kiri bawah -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
         <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
-          <!-- 1. Kotak putih miring penuh + garis neon ungu tajam bergradasi -->
+          <!-- 1. Kotak putih miring penuh + garis neon ungu solid di sekelilingnya -->
           <div
             class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%]"
             aria-hidden="true"
@@ -219,39 +219,20 @@
               />
             </svg>
 
-            <!-- Garis neon ungu tajam bergradasi menempel pas di sekeliling kotak putih -->
+            <!-- Garis neon ungu solid (tanpa gradasi) mengelilingi penuh tepi kotak putih -->
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               style="overflow: visible;"
-              class="pointer-events-none absolute inset-0 z-30 block h-full w-full"
+              class="pointer-events-none absolute inset-0 z-30 block h-full w-full drop-shadow-[0_0_12px_rgba(192,132,252,0.85)]"
             >
-              <defs>
-                <linearGradient id="neonWhiteBoxGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#6d28d9" />
-                  <stop offset="30%" stop-color="#c026d3" />
-                  <stop offset="65%" stop-color="#f5d0fe" />
-                  <stop offset="100%" stop-color="#a855f7" />
-                </linearGradient>
-                <filter id="neonGlowFilter" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.6" result="blurOuter" />
-                  <feGaussianBlur stdDeviation="0.9" result="blurInner" />
-                  <feMerge>
-                    <feMergeNode in="blurOuter" />
-                    <feMergeNode in="blurInner" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
               <polygon
-                points="0,24 100,0 100,100 0,100"
+                points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2"
                 fill="none"
-                stroke="url(#neonWhiteBoxGrad)"
-                stroke-width="5"
+                stroke="#c084fc"
+                stroke-width="3"
                 vector-effect="non-scaling-stroke"
-                stroke-linejoin="miter"
-                stroke-miterlimit="4"
-                filter="url(#neonGlowFilter)"
+                stroke-linejoin="round"
               />
             </svg>
           </div>
