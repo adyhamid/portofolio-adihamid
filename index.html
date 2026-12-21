@@ -202,7 +202,7 @@
       <!-- Photo Card: Atas transparan, foto di kanan, putih miring + neon ungu, teks di kiri bawah -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
         <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
-          <!-- 1. Kotak putih miring + garis neon ungu di sekelilingnya -->
+          <!-- 1. Kotak putih miring + garis neon ungu tajam bergradasi -->
           <div
             class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[32%]"
             aria-hidden="true"
@@ -211,7 +211,7 @@
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
-              class="h-full w-full overflow-visible"
+              class="block h-full w-full"
             >
               <polygon
                 points="0,28 100,0 100,100 0,100"
@@ -219,26 +219,39 @@
               />
             </svg>
 
-            <!-- Garis neon ungu + glow di sekeliling kotak putih -->
+            <!-- Garis neon ungu tajam bergradasi di sekeliling kotak putih -->
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
-              class="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible drop-shadow-[0_0_12px_rgba(217,70,239,0.95)] drop-shadow-[0_0_24px_rgba(168,85,247,0.75)]"
+              style="overflow: visible;"
+              class="pointer-events-none absolute inset-0 z-30 block h-full w-full"
             >
               <defs>
-                <linearGradient id="neonWhiteBoxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f5d0fe" />
-                  <stop offset="50%" stop-color="#d946ef" />
-                  <stop offset="100%" stop-color="#8b5cf6" />
+                <linearGradient id="neonWhiteBoxGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7e22ce" />
+                  <stop offset="35%" stop-color="#c026d3" />
+                  <stop offset="70%" stop-color="#f0abfc" />
+                  <stop offset="100%" stop-color="#a855f7" />
                 </linearGradient>
+                <filter id="neonGlowFilter" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="2.2" result="blurOuter" />
+                  <feGaussianBlur stdDeviation="0.8" result="blurInner" />
+                  <feMerge>
+                    <feMergeNode in="blurOuter" />
+                    <feMergeNode in="blurInner" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
               </defs>
               <polygon
                 points="0,28 100,0 100,100 0,100"
                 fill="none"
                 stroke="url(#neonWhiteBoxGrad)"
-                stroke-width="3"
+                stroke-width="4.5"
                 vector-effect="non-scaling-stroke"
-                stroke-linejoin="round"
+                stroke-linejoin="miter"
+                stroke-miterlimit="4"
+                filter="url(#neonGlowFilter)"
               />
             </svg>
           </div>
