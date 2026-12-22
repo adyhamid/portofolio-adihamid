@@ -112,7 +112,7 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Khusus HP: hilangkan kotak putih, kecilkan font agar pas tanpa mengubah laptop */
+    /* Khusus HP: teks gelap di atas bidang putih miring, lebih kecil & sempit agar tidak nabrak jas */
     @media (max-width: 639px) {
       .profile-text-layer {
         position: absolute !important;
@@ -123,17 +123,17 @@
         display: flex !important;
         align-items: flex-end !important;
         justify-content: flex-start !important;
-        height: 28% !important;
-        padding: 0 0.35rem 0.45rem 0.45rem !important;
+        height: 24% !important;
+        padding: 0 0.35rem 0.5rem 0.5rem !important;
         background: transparent !important;
         border-radius: 0 !important;
       }
       .profile-text-box {
-        width: 64% !important;
-        max-width: 64% !important;
+        width: 44% !important;
+        max-width: 44% !important;
         min-width: 0 !important;
         text-align: left !important;
-        color: #ffffff !important;
+        color: #09090b !important;
         background: transparent !important;
         backdrop-filter: none !important;
         border-radius: 0 !important;
@@ -141,18 +141,20 @@
         box-shadow: none !important;
       }
       #card-name {
-        font-size: 0.72rem !important;
-        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
+        font-size: 0.54rem !important;
+        color: #09090b !important;
+        text-shadow: none !important;
       }
       #card-role {
-        font-size: 0.56rem !important;
-        color: #f3e8ff !important;
-        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
+        font-size: 0.42rem !important;
+        color: #3f3f46 !important;
+        text-shadow: none !important;
       }
       #card-origin {
-        background: rgba(168, 85, 247, 0.28) !important;
-        color: #fae8ff !important;
-        font-size: 0.56rem !important;
+        background: rgba(168, 85, 247, 0.16) !important;
+        color: #3b0764 !important;
+        font-size: 0.42rem !important;
+        padding: 1px 4px !important;
         box-shadow: none !important;
       }
     }
