@@ -138,6 +138,9 @@
         box-shadow: none !important;
       }
     }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-fuchsia-500/35 selection:text-fuchsia-100">
 
   <!-- Animated Neon Canvas + Aura -->
   <canvas id="neon-canvas" aria-hidden="true"></canvas>
@@ -234,17 +237,17 @@
             onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
           />
 
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[28%] items-end justify-start px-1.5 pb-1.5 sm:px-4 sm:pb-3.5">
-            <div class="profile-text-box w-[46%] min-w-0 rounded-md px-1 py-0.5 text-left leading-tight text-zinc-950 sm:w-[52%] sm:bg-transparent sm:px-0 sm:py-0">
-              <div id="card-name" class="truncate text-[8px] font-bold tracking-tight sm:text-base"></div>
-              <div id="card-role" class="truncate text-[5.5px] font-medium text-zinc-700 sm:text-[10px]"></div>
-              <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate rounded-full bg-fuchsia-500/15 px-1 py-[1px] font-mono text-[5.5px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:mt-1 sm:px-1.5 sm:py-0.5 sm:text-[10px]"></div>
-            </div>
-          </div>
-
           <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-700/50 via-violet-950 to-black p-3 text-center sm:p-5">
             <div id="fallback-initials" class="flex h-10 w-10 items-center justify-center rounded-xl border border-fuchsia-300/50 bg-fuchsia-500/30 text-sm font-semibold text-white sm:h-14 sm:w-14 sm:rounded-2xl sm:text-lg"></div>
             <p class="mt-2 text-[10px] text-purple-200/80 sm:text-[11px]">Letakkan <code class="text-fuchsia-200">profile.png</code> di folder yang sama</p>
+          </div>
+        </div>
+
+        <div class="profile-text-layer pointer-events-none flex items-end justify-end sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:flex sm:h-[28%] sm:justify-start sm:px-4 sm:pb-3.5">
+          <div class="profile-text-box w-[46%] min-w-0 rounded-md px-1 py-0.5 text-left leading-tight text-zinc-950 sm:w-[52%] sm:bg-transparent sm:px-0 sm:py-0">
+            <div id="card-name" class="truncate text-[8px] font-bold tracking-tight sm:text-base"></div>
+            <div id="card-role" class="truncate text-[5.5px] font-medium text-zinc-700 sm:text-[10px]"></div>
+            <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate rounded-full bg-fuchsia-500/15 px-1 py-[1px] font-mono text-[5.5px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:mt-1 sm:px-1.5 sm:py-0.5 sm:text-[10px]"></div>
           </div>
         </div>
       </div>
