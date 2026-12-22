@@ -112,7 +112,7 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Khusus HP (iPhone & Android): kecilkan lagi agar tidak nabrak di Android, laptop tetap */
+    /* Khusus HP (Android & iPhone): pakai vw kecil agar tidak nabrak di Android, laptop tetap */
     @media (max-width: 639px) {
       .profile-text-layer {
         position: absolute !important;
@@ -123,14 +123,14 @@
         display: flex !important;
         align-items: flex-end !important;
         justify-content: flex-start !important;
-        height: 23% !important;
-        padding: 0 0.3rem 0.5rem 0.45rem !important;
+        height: 22% !important;
+        padding: 0 0.25rem 0.45rem 0.4rem !important;
         background: transparent !important;
         border-radius: 0 !important;
       }
       .profile-text-box {
-        width: 40% !important;
-        max-width: 40% !important;
+        width: 34% !important;
+        max-width: 34% !important;
         min-width: 0 !important;
         text-align: left !important;
         color: #09090b !important;
@@ -141,13 +141,13 @@
         box-shadow: none !important;
       }
       #card-name {
-        font-size: 0.48rem !important;
+        font-size: clamp(6.5px, 1.9vw, 9px) !important;
         line-height: 1.1 !important;
         color: #09090b !important;
         text-shadow: none !important;
       }
       #card-role {
-        font-size: 0.37rem !important;
+        font-size: clamp(5px, 1.4vw, 7px) !important;
         line-height: 1.15 !important;
         color: #3f3f46 !important;
         text-shadow: none !important;
@@ -155,8 +155,8 @@
       #card-origin {
         background: rgba(168, 85, 247, 0.16) !important;
         color: #3b0764 !important;
-        font-size: 0.37rem !important;
-        padding: 1px 3.5px !important;
+        font-size: clamp(5px, 1.4vw, 7px) !important;
+        padding: 1px 3px !important;
         box-shadow: none !important;
       }
     }
