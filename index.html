@@ -112,24 +112,20 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Geser teks profil ke bawah-kanan di HP saja agar tidak menabrak foto */
+    /* Tampilkan teks profil di HP dengan rapi tanpa menabrak foto */
     @media (max-width: 639px) {
-      .profile-text-layer {
-        position: static !important;
-        height: auto !important;
-        width: 100% !important;
-        margin-top: 0.4rem !important;
-        padding: 0 !important;
-        justify-content: flex-end !important;
+      .profile-text-mobile {
+        display: flex !important;
+        justify-content: flex-end;
+        margin-top: 0.45rem;
+        padding-right: 0.15rem;
+        position: relative;
+        z-index: 30;
       }
       .profile-text-box {
-        width: auto !important;
-        max-width: 100% !important;
         background: transparent !important;
         backdrop-filter: none !important;
         box-shadow: none !important;
-        padding: 0 !important;
-        text-align: right !important;
       }
       #card-name,
       #card-role,
@@ -243,11 +239,21 @@
           </div>
         </div>
 
-        <div class="profile-text-layer pointer-events-none flex items-end justify-end sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:flex sm:h-[28%] sm:justify-start sm:px-4 sm:pb-3.5">
-          <div class="profile-text-box w-[46%] min-w-0 rounded-md px-1 py-0.5 text-left leading-tight text-zinc-950 sm:w-[52%] sm:bg-transparent sm:px-0 sm:py-0">
-            <div id="card-name" class="truncate text-[8px] font-bold tracking-tight sm:text-base"></div>
-            <div id="card-role" class="truncate text-[5.5px] font-medium text-zinc-700 sm:text-[10px]"></div>
-            <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate rounded-full bg-fuchsia-500/15 px-1 py-[1px] font-mono text-[5.5px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:mt-1 sm:px-1.5 sm:py-0.5 sm:text-[10px]"></div>
+        <!-- Teks profil khusus HP (di bawah-kanan foto, tidak menabrak) -->
+        <div class="profile-text-mobile flex sm:hidden">
+          <div class="profile-text-box max-w-full text-right leading-tight text-white">
+            <div id="card-name-mobile" class="truncate text-[10px] font-bold tracking-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]"></div>
+            <div id="card-role-mobile" class="truncate text-[8px] font-medium text-purple-100/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]"></div>
+            <div id="card-origin-mobile" class="mt-0.5 inline-flex w-fit items-center rounded-full bg-fuchsia-500/25 px-1.5 py-[1px] font-mono text-[8px] font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/40"></div>
+          </div>
+        </div>
+
+        <!-- Teks profil laptop (tetap di dalam kartu) -->
+        <div class="profile-text-layer pointer-events-none hidden sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:flex sm:h-[28%] sm:items-end sm:justify-start sm:px-4 sm:pb-3.5">
+          <div class="profile-text-box w-[52%] min-w-0 text-left leading-tight text-zinc-950">
+            <div id="card-name" class="truncate text-base font-bold tracking-tight"></div>
+            <div id="card-role" class="truncate text-[10px] font-medium text-zinc-700"></div>
+            <div id="card-origin" class="mt-1 inline-flex w-fit max-w-full items-center truncate rounded-full bg-fuchsia-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40"></div>
           </div>
         </div>
       </div>
@@ -484,7 +490,7 @@
     })();
   </script>
 
-  <!-- Penghitung Pengunjung (Update setiap halaman dibuka + fallback aman) -->
+  <!-- Penghitung Pengunjung (Selalu +1 tiap buka halaman + fallback aman) -->
   <script>
     (() => {
       const countEl = document.getElementById("profile-visitor-count");
@@ -493,12 +499,17 @@
       const namespace = "adi-hamid-cv-web";
       const key = "profile-visits";
       const cacheKey = "cv_last_server_visits";
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) countEl.textContent = cached;
+      const localKey = "cv_local_visits_fallback";
+
+      const prevCached = Number(localStorage.getItem(cacheKey) || 0);
+      const prevLocal = Number(localStorage.getItem(localKey) || 0);
+      const optimisticLocal = Math.max(prevCached, prevLocal) + 1;
+      localStorage.setItem(localKey, String(optimisticLocal));
+      countEl.textContent = String(optimisticLocal);
 
       const endpoints = [
         `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`,
-        `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/get`
+        `https://api.countapi.xyz/hit/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`
       ];
 
       const extractCount = (data) => {
@@ -508,28 +519,42 @@
         return null;
       };
 
+      const pingImageFallback = () => {
+        const img = new Image();
+        img.referrerPolicy = "no-referrer";
+        img.src = `https://hits.sh/${encodeURIComponent(namespace)}-${encodeURIComponent(key)}.svg?t=${Date.now()}`;
+      };
+
       (async () => {
+        let serverUpdated = false;
         for (const url of endpoints) {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 6000);
+          const timer = setTimeout(() => controller.abort(), 5000);
           try {
-            const res = await fetch(`${url}?t=${Date.now()}`, { signal: controller.signal });
+            const sep = url.includes("?") ? "&" : "?";
+            const res = await fetch(`${url}${sep}t=${Date.now()}`, {
+              cache: "no-store",
+              signal: controller.signal
+            });
             if (!res.ok) continue;
             const data = await res.json();
             const val = extractCount(data);
-            if (typeof val === "number") {
-              const text = String(val);
-              countEl.textContent = text;
-              localStorage.setItem(cacheKey, text);
+            if (typeof val === "number" && val > 0) {
+              localStorage.setItem(cacheKey, String(val));
+              localStorage.setItem(localKey, String(val));
+              countEl.textContent = String(val);
+              serverUpdated = true;
               clearTimeout(timer);
-              return;
+              break;
             }
           } catch (_) {
           } finally {
             clearTimeout(timer);
           }
         }
-        if (!cached) countEl.textContent = "0";
+        if (!serverUpdated) {
+          pingImageFallback();
+        }
       })();
     })();
   </script>
@@ -598,22 +623,33 @@
   <script>
     (() => {
       const p = PROFILE_DATA;
-      document.title = `Portfolio & CV — ${p.name}`;
-      document.getElementById("nav-initials").textContent = p.initials;
-      document.getElementById("nav-name").textContent = p.name;
-      document.getElementById("hero-badge").textContent = p.badge;
-      document.getElementById("hero-headline").textContent = p.headline;
-      document.getElementById("hero-subheadline").textContent = p.subheadline;
-      document.getElementById("profile-photo").src = `${p.photoUrl}?v=2`;
-      document.getElementById("fallback-initials").textContent = p.initials;
-      document.getElementById("card-name").textContent = p.name;
-      document.getElementById("card-role").textContent = p.role;
-      document.getElementById("card-origin").textContent = p.originShort;
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined) el.textContent = val;
+      };
 
-      document.getElementById("cv-phone").textContent = p.phone;
-      document.getElementById("cv-email").textContent = p.email;
-      document.getElementById("cv-address").textContent = p.address;
-      document.getElementById("footer-address").textContent = `📍 ${p.fullAddress}`;
+      document.title = `Portfolio & CV — ${p.name}`;
+      setText("nav-initials", p.initials);
+      setText("nav-name", p.name);
+      setText("hero-badge", p.badge);
+      setText("hero-headline", p.headline);
+      setText("hero-subheadline", p.subheadline);
+
+      const photoEl = document.getElementById("profile-photo");
+      if (photoEl) photoEl.src = `${p.photoUrl}?v=2`;
+
+      setText("fallback-initials", p.initials);
+      setText("card-name", p.name);
+      setText("card-role", p.role);
+      setText("card-origin", p.originShort);
+      setText("card-name-mobile", p.name);
+      setText("card-role-mobile", p.role);
+      setText("card-origin-mobile", p.originShort);
+
+      setText("cv-phone", p.phone);
+      setText("cv-email", p.email);
+      setText("cv-address", p.address);
+      setText("footer-address", `📍 ${p.fullAddress}`);
 
       function updateLiveClock() {
         const now = new Date();
@@ -623,13 +659,15 @@
         const timeFormatter = new Intl.DateTimeFormat("id-ID", {
           hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Jakarta"
         });
-        document.getElementById("live-date").textContent = dateFormatter.format(now);
-        document.getElementById("live-clock").textContent = timeFormatter.format(now).replace(/\./g, ":");
+        setText("live-date", dateFormatter.format(now));
+        setText("live-clock", timeFormatter.format(now).replace(/\./g, ":"));
       }
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
 
       function renderOrganisasi(targetId, items) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
         const lead = items.filter(i => i.lead);
         const rest = items.filter(i => !i.lead);
         const leadHtml = lead.length ? `
@@ -652,11 +690,13 @@
             `).join("")}
           </div>
         ` : "";
-        document.getElementById(targetId).innerHTML = leadHtml + restHtml;
+        target.innerHTML = leadHtml + restHtml;
       }
 
       function renderCompactCards(targetId, items) {
-        document.getElementById(targetId).innerHTML = items.map(text => `
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        target.innerHTML = items.map(text => `
           <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/45 transition">
             <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9]"></span>
             <p class="text-sm font-medium leading-snug text-purple-50">${text}</p>
@@ -670,53 +710,61 @@
       renderCompactCards("pendidikan-list", p.pendidikan);
 
       const track = document.getElementById("carousel-track");
-      const galleryItems = (Array.isArray(p.gallery) && p.gallery.length > 0)
-        ? p.gallery
-        : Array.from({ length: 4 }, () => ({ src: "", caption: "foto masih (.....)" }));
-      const doubledGallery = [...galleryItems, ...galleryItems];
-      track.innerHTML = doubledGallery.map(item => {
-        const hasSrc = Boolean(item.src && item.src.trim());
-        return `
-          <figure class="relative h-56 w-72 shrink-0 overflow-hidden rounded-2xl border border-dashed border-fuchsia-300/35 bg-zinc-950/75 sm:h-64 sm:w-80">
-            ${hasSrc
-              ? `<img src="${item.src}" alt="${item.caption}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
-              : ""
-            }
-            <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-gradient-to-br from-fuchsia-950/40 via-zinc-950 to-black p-4 text-center">
-              <span class="text-2xl opacity-65">🖼️</span>
-              <p class="mt-2 font-mono text-xs text-fuchsia-200/75">on going</p>
-            </div>
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 py-3 text-xs font-medium text-white">
-              ${item.caption}
-            </figcaption>
-          </figure>
-        `;
-      }).join("");
+      if (track) {
+        const galleryItems = (Array.isArray(p.gallery) && p.gallery.length > 0)
+          ? p.gallery
+          : Array.from({ length: 4 }, () => ({ src: "", caption: "foto masih (.....)" }));
+        const doubledGallery = [...galleryItems, ...galleryItems];
+        track.innerHTML = doubledGallery.map(item => {
+          const hasSrc = Boolean(item.src && item.src.trim());
+          return `
+            <figure class="relative h-56 w-72 shrink-0 overflow-hidden rounded-2xl border border-dashed border-fuchsia-300/35 bg-zinc-950/75 sm:h-64 sm:w-80">
+              ${hasSrc
+                ? `<img src="${item.src}" alt="${item.caption}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+                : ""
+              }
+              <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-gradient-to-br from-fuchsia-950/40 via-zinc-950 to-black p-4 text-center">
+                <span class="text-2xl opacity-65">🖼️</span>
+                <p class="mt-2 font-mono text-xs text-fuchsia-200/75">on going</p>
+              </div>
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 py-3 text-xs font-medium text-white">
+                ${item.caption}
+              </figcaption>
+            </figure>
+          `;
+        }).join("");
+      }
 
-      document.getElementById("contact-links").innerHTML = p.links.map(l => `
-        <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">
-          <span>${l.label}</span>
-          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 17 17 7" />
-            <path d="M8 7h9v9" />
-          </svg>
-        </a>
-      `).join("");
+      const contactLinks = document.getElementById("contact-links");
+      if (contactLinks) {
+        contactLinks.innerHTML = p.links.map(l => `
+          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">
+            <span>${l.label}</span>
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
+          </a>
+        `).join("");
+      }
 
-      document.getElementById("copy-cv-email").addEventListener("click", async () => {
+      document.getElementById("copy-cv-email")?.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(p.email);
           const badge = document.getElementById("cv-email-badge");
-          badge.textContent = "Tersalin!";
-          setTimeout(() => (badge.textContent = "Salin"), 1800);
+          if (badge) {
+            badge.textContent = "Tersalin!";
+            setTimeout(() => (badge.textContent = "Salin"), 1800);
+          }
         } catch (_) {}
       });
 
       const canvas = document.getElementById("neon-canvas");
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas?.getContext("2d");
       let w, h, streaks, sparks, t = 0;
 
       function resizeCanvas() {
+        if (!canvas || !ctx) return;
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
         streaks = Array.from({ length: 7 }, (_, i) => ({
@@ -739,6 +787,7 @@
       }
 
       function drawNeon() {
+        if (!canvas || !ctx) return;
         t += 0.02;
         ctx.clearRect(0, 0, w, h);
 
