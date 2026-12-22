@@ -513,50 +513,62 @@
       const countEl = document.getElementById("profile-visitor-count");
       if (!countEl) return;
 
-      const namespace = "adi-hamid-cv-web";
-      const key = "profile-visits";
-      const deviceSeenKey = "cv_device_counted_v1";
-      const serverDisplayCacheKey = "cv_shared_counter_display";
+      const namespace = "portofolio-adihamid-2026";
+      const key = "visits";
+      const deviceSeenKey = "cv_device_counted_v2";
+      const cacheKey = "cv_shared_counter_v2";
 
-      const cachedShared = localStorage.getItem(serverDisplayCacheKey);
-      if (cachedShared && /^\d+$/.test(cachedShared)) {
-        countEl.textContent = cachedShared;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached && /^\d+$/.test(cached)) {
+        countEl.textContent = cached;
       }
 
-      const alreadyCountedOnDevice = localStorage.getItem(deviceSeenKey) === "1";
+      const alreadyCounted = localStorage.getItem(deviceSeenKey) === "1";
 
-      const endpoints = alreadyCountedOnDevice
+      // Coba beberapa endpoint publik (up/hit saat device baru, get saat sudah pernah)
+      const urls = alreadyCounted
         ? [
-            `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/`,
-            `https://api.countapi.xyz/get/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`
+            `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`,
+            `https://countapi.mileshilliard.com/api/v1/get/${encodeURIComponent(namespace)}_${encodeURIComponent(key)}`
           ]
         : [
             `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`,
-            `https://api.countapi.xyz/hit/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`
+            `https://countapi.mileshilliard.com/api/v1/hit/${encodeURIComponent(namespace)}_${encodeURIComponent(key)}`
           ];
 
-      const extractCount = (data) => {
-        if (typeof data?.count === "number") return data.count;
-        if (typeof data?.value === "number") return data.value;
-        if (typeof data?.data?.count === "number") return data.data.count;
+      const parseCount = (data) => {
+        if (!data || typeof data !== "object") return null;
+        const candidates = [data.count, data.value, data.data?.count, data.data?.value];
+        for (const c of candidates) {
+          if (typeof c === "number" && Number.isFinite(c) && c >= 0) return Math.floor(c);
+          if (typeof c === "string" && /^\d+$/.test(c.trim())) return Number(c.trim());
+        }
         return null;
       };
 
       (async () => {
-        for (const url of endpoints) {
+        for (const baseUrl of urls) {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
+          const timer = setTimeout(() => controller.abort(), 6000);
           try {
-            const sep = url.includes("?") ? "&" : "?";
-            const res = await fetch(`${url}${sep}t=${Date.now()}`, {
+            const sep = baseUrl.includes("?") ? "&" : "?";
+            const res = await fetch(`${baseUrl}${sep}_=${Date.now()}`, {
               cache: "no-store",
               signal: controller.signal
             });
             if (!res.ok) continue;
-            const data = await res.json();
-            const val = extractCount(data);
+
+            const text = await res.text();
+            let val = null;
+            try {
+              val = parseCount(JSON.parse(text));
+            } catch (_) {
+              const m = text.match(/\d+/);
+              if (m) val = Number(m[0]);
+            }
+
             if (typeof val === "number" && val >= 0) {
-              localStorage.setItem(serverDisplayCacheKey, String(val));
+              localStorage.setItem(cacheKey, String(val));
               localStorage.setItem(deviceSeenKey, "1");
               countEl.textContent = String(val);
               clearTimeout(timer);
