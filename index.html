@@ -112,31 +112,21 @@
       100% { transform: translateX(-50%); }
     }
 
+    /* Bersihkan kotak putih di belakang teks profil pada layar HP tanpa merusak foto */
     @media (max-width: 639px) {
-    #card-name,
-    #card-role,
-    #card-origin {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
+      .profile-text-box {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+      #card-name,
+      #card-role,
+      #card-origin {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
     }
-  }
-
-    #card-name:is(div, p, h1, h2, h3, span),
-    #card-name:has(~ #card-role),
-    #card-role:has(~ #card-origin),
-    [id="card-name"] {
-      background: transparent !important;
-    }
-
-    div:has(> #card-name),
-    div:has(#card-name):has(#card-origin) {
-      background: linear-gradient(to top, rgba(9, 9, 11, 0.88), rgba(9, 9, 11, 0.45), transparent) !important;
-      border-color: transparent !important;
-      box-shadow: none !important;
-    }
-  }
-</style>
+  </style>
 </head>
 <body class="relative antialiased selection:bg-fuchsia-500/35 selection:text-fuchsia-100">
 
@@ -186,7 +176,7 @@
   </header>
 
   <main class="mx-auto max-w-5xl px-3 sm:px-6">
-    <!-- Hero Section: Tetap berdampingan (teks kiri, foto kanan) di HP maupun laptop -->
+    <!-- Hero Section -->
     <section class="grid grid-cols-12 items-center gap-3 py-8 sm:gap-8 sm:py-12">
       <div class="col-span-7 min-w-0 lg:col-span-8">
         <div class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-fuchsia-300/35 bg-fuchsia-500/15 px-2.5 py-1 text-[10px] text-fuchsia-100 shadow-[0_0_18px_rgba(168,85,247,0.28)] sm:gap-2 sm:px-3.5 sm:text-xs">
@@ -215,56 +205,28 @@
         </div>
       </div>
 
-      <!-- Photo Card: Atas transparan, foto di kanan, putih miring penuh + garis neon ungu solid, teks di kiri bawah -->
+      <!-- Photo Card -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
         <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
-          <!-- 1. Kotak putih miring penuh + garis neon ungu solid di sekelilingnya -->
-          <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%]"
-            aria-hidden="true"
-          >
-            <!-- Dasar putih miring memenuhi penuh lebar & bawah -->
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              class="block h-full w-full"
-            >
-              <polygon
-                points="0,24 100,0 100,100 0,100"
-                fill="#ffffff"
-              />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%]" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="block h-full w-full">
+              <polygon points="0,24 100,0 100,100 0,100" fill="#ffffff" />
             </svg>
-
-            <!-- Garis neon ungu solid (tanpa gradasi) mengelilingi penuh tepi kotak putih -->
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              style="overflow: visible;"
-              class="pointer-events-none absolute inset-0 z-30 block h-full w-full drop-shadow-[0_0_12px_rgba(192,132,252,0.85)]"
-            >
-              <polygon
-                points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2"
-                fill="none"
-                stroke="#c084fc"
-                stroke-width="3"
-                vector-effect="non-scaling-stroke"
-                stroke-linejoin="round"
-              />
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow: visible;" class="pointer-events-none absolute inset-0 z-30 block h-full w-full drop-shadow-[0_0_12px_rgba(192,132,252,0.85)]">
+              <polygon points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2" fill="none" stroke="#c084fc" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
             </svg>
           </div>
 
-          <!-- 2. Foto profil utuh -->
-<img
-  id="profile-photo"
-  src="profile.png"
-  alt="Foto Profil Adi Hamid"
-  class="relative z-10 h-full w-full scale-110 object-cover object-top sm:scale-100 sm:object-contain sm:object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
-  onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
-/>
+          <img
+            id="profile-photo"
+            src="profile.png"
+            alt="Foto Profil Adi Hamid"
+            class="relative z-10 h-full w-full scale-110 object-cover object-top sm:scale-100 sm:object-contain sm:object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
+            onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
+          />
 
-          <!-- 3. Teks di area putih sebelah KIRI bawah (proporsional di HP & laptop) -->
           <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[28%] items-end justify-start px-1.5 pb-1.5 sm:px-4 sm:pb-3.5">
-            <div class="w-[46%] min-w-0 rounded-md bg-white/85 px-1 py-0.5 text-left leading-tight text-zinc-950 backdrop-blur-[1px] sm:w-[52%] sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
+            <div class="profile-text-box w-[46%] min-w-0 rounded-md px-1 py-0.5 text-left leading-tight text-zinc-950 sm:w-[52%] sm:bg-transparent sm:px-0 sm:py-0">
               <div id="card-name" class="truncate text-[8px] font-bold tracking-tight sm:text-base"></div>
               <div id="card-role" class="truncate text-[5.5px] font-medium text-zinc-700 sm:text-[10px]"></div>
               <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate rounded-full bg-fuchsia-500/15 px-1 py-[1px] font-mono text-[5.5px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:mt-1 sm:px-1.5 sm:py-0.5 sm:text-[10px]"></div>
@@ -281,7 +243,6 @@
 
     <!-- KONTAK -->
     <section id="cv" class="py-8">
-      <!-- DI LUAR / DI ATAS KOTAK -->
       <div class="mb-3 flex items-center gap-2.5 px-1">
         <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-fuchsia-300/35 bg-fuchsia-500/20 text-lg shadow-[0_0_16px_rgba(192,132,252,0.3)]">📄</span>
         <p class="text-lg font-semibold uppercase tracking-[0.2em] text-fuchsia-200 sm:text-xl">
@@ -289,7 +250,6 @@
         </p>
       </div>
 
-    <!-- DI DALAM KOTAK -->
       <div class="rounded-3xl border border-fuchsia-300/30 bg-zinc-950/60 p-6 sm:p-7 backdrop-blur-xl shadow-[0_0_36px_rgba(124,58,237,0.22)]">
         <div class="flex flex-col justify-between gap-2 border-b border-fuchsia-300/15 pb-4 sm:flex-row sm:items-end">
           <div>
@@ -365,7 +325,7 @@
       <div id="prestasi-list" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
-    <!-- BAGIAN PALING BAWAH: CAROUSEL FOTO BERGERAK KE KIRI (KOSONG SEMENTARA) -->
+    <!-- Photo Gallery -->
     <section id="galeri" class="py-10">
       <div class="rounded-3xl border border-fuchsia-300/30 bg-zinc-950/60 p-6 sm:p-8 backdrop-blur-xl shadow-[0_0_45px_rgba(168,85,247,0.22)]">
         <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
@@ -385,7 +345,6 @@
     <section id="contact" class="pb-5 pt-4">
       <div class="rounded-3xl border border-fuchsia-300/35 bg-gradient-to-br from-fuchsia-700/35 via-violet-950/75 to-zinc-950/90 p-7 sm:p-9 backdrop-blur-xl shadow-[0_0_60px_rgba(168,85,247,0.3)]">
         <div class="grid gap-6 md:grid-cols-[1.25fr_0.95fr] md:items-center">
-          <!-- Kiri: Address, Teks Alamat, IG & FB -->
           <div>
             <h2 class="text-xl font-semibold text-white sm:text-2xl">Address.</h2>
             <p id="footer-address" class="mt-2 text-sm text-purple-100/85"></p>
@@ -394,7 +353,6 @@
             </div>
           </div>
 
-          <!-- Kanan: Kotak Gambar Maps (Klik ke share.google) -->
           <a
             id="footer-map-link"
             href="https://share.google/hvsxHMkbSoRjh6OuK"
@@ -423,26 +381,15 @@
       </div>
     </section>
 
-    <!-- Tombol Unduh CV + Pengunjung Profil di paling bawah (jarak rapat) -->
+    <!-- Tombol Unduh CV + Pengunjung Profil -->
     <div id="cv-download-wrap" class="mt-4 mb-6 flex flex-col items-center gap-2.5">
       <button
         id="btn-open-cv-password"
         type="button"
         class="group inline-flex items-center gap-3 rounded-2xl border border-white/40 bg-white/10 px-5 py-3 text-base font-semibold text-white shadow-lg transition hover:bg-white/20"
       >
-        <span
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white/15 text-white transition group-hover:scale-105 group-hover:bg-white/25"
-          aria-hidden="true"
-        >
-          <svg
-            class="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white/15 text-white transition group-hover:scale-105 group-hover:bg-white/25" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 5v12" />
             <path d="m6 12 6 6 6-6" />
           </svg>
@@ -454,45 +401,18 @@
         Pengunjung Profil = <span id="profile-visitor-count" class="font-bold text-white">—</span> kali dikunjungi
       </p>
     </div>
-
-     </main>
+  </main>
 
   <!-- Modal Verifikasi Password -->
-  <div
-    id="cv-password-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-  >
+  <div id="cv-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl border border-purple-400/30 bg-zinc-950 p-5 text-white shadow-2xl">
       <h3 class="text-base font-bold">Masukkan Password CV</h3>
-      <p class="mt-1 text-xs text-zinc-400">
-        Diperlukan password untuk mengunduh CV dalam bentuk foto.
-      </p>
-
-      <input
-        id="cv-password-input"
-        type="password"
-        placeholder="Password..."
-        class="mt-3 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-fuchsia-400"
-      />
-      <p id="cv-password-error" class="mt-1.5 hidden text-xs text-rose-400">
-        Password salah. Coba lagi.
-      </p>
-
+      <p class="mt-1 text-xs text-zinc-400">Diperlukan password untuk mengunduh CV dalam bentuk foto.</p>
+      <input id="cv-password-input" type="password" placeholder="Password..." class="mt-3 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-fuchsia-400" />
+      <p id="cv-password-error" class="mt-1.5 hidden text-xs text-rose-400">Password salah. Coba lagi.</p>
       <div class="mt-4 flex justify-end gap-2">
-        <button
-          id="btn-cancel-cv-password"
-          type="button"
-          class="rounded-xl border border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
-        >
-          Batal
-        </button>
-        <button
-          id="btn-confirm-cv-download"
-          type="button"
-          class="rounded-xl bg-fuchsia-600 px-4 py-2 text-xs font-semibold text-white hover:bg-fuchsia-500"
-        >
-          Verifikasi &amp; Unduh
-        </button>
+        <button id="btn-cancel-cv-password" type="button" class="rounded-xl border border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Batal</button>
+        <button id="btn-confirm-cv-download" type="button" class="rounded-xl bg-fuchsia-600 px-4 py-2 text-xs font-semibold text-white hover:bg-fuchsia-500">Verifikasi &amp; Unduh</button>
       </div>
     </div>
   </div>
@@ -527,14 +447,8 @@
 
       openBtn?.addEventListener("click", openModal);
       cancelBtn?.addEventListener("click", closeModal);
-
-      modal?.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-      });
-
-      input?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") confirmBtn?.click();
-      });
+      modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      input?.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmBtn?.click(); });
 
       confirmBtn?.addEventListener("click", () => {
         if (input.value.trim() !== CV_PASSWORD) {
@@ -542,7 +456,6 @@
           errorEl.classList.remove("hidden");
           return;
         }
-
         try {
           const link = document.createElement("a");
           link.href = CV_FILE_URL;
@@ -551,7 +464,7 @@
           link.click();
           link.remove();
           closeModal();
-        } catch (err) {
+        } catch (_) {
           errorEl.textContent = "Gagal mengunduh file CV.";
           errorEl.classList.remove("hidden");
         }
@@ -559,6 +472,7 @@
     })();
   </script>
 
+  <!-- Penghitung Pengunjung (Update setiap halaman dibuka + fallback aman) -->
   <script>
     (() => {
       const countEl = document.getElementById("profile-visitor-count");
@@ -567,33 +481,44 @@
       const namespace = "adi-hamid-cv-web";
       const key = "profile-visits";
       const cacheKey = "cv_last_server_visits";
-      const sessionGuardKey = "cv_counted_session";
-
       const cached = localStorage.getItem(cacheKey);
       if (cached) countEl.textContent = cached;
 
-      const alreadyCounted = sessionStorage.getItem(sessionGuardKey) === "1";
-      const action = alreadyCounted ? "get" : "up";
-      const url = `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/${action}`;
+      const endpoints = [
+        `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`,
+        `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/get`
+      ];
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const extractCount = (data) => {
+        if (typeof data?.count === "number") return data.count;
+        if (typeof data?.value === "number") return data.value;
+        if (typeof data?.data?.count === "number") return data.data.count;
+        return null;
+      };
 
-      fetch(url, { cache: "no-store", signal: controller.signal })
-        .then((res) => (res.ok ? res.json() : Promise.reject()))
-        .then((data) => {
-          const val = typeof data?.count === "number" ? data.count : data?.value;
-          if (typeof val === "number") {
-            const text = String(val);
-            countEl.textContent = text;
-            localStorage.setItem(cacheKey, text);
-            sessionStorage.setItem(sessionGuardKey, "1");
+      (async () => {
+        for (const url of endpoints) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
+          try {
+            const res = await fetch(`${url}?t=${Date.now()}`, { signal: controller.signal });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const val = extractCount(data);
+            if (typeof val === "number") {
+              const text = String(val);
+              countEl.textContent = text;
+              localStorage.setItem(cacheKey, text);
+              clearTimeout(timer);
+              return;
+            }
+          } catch (_) {
+          } finally {
+            clearTimeout(timer);
           }
-        })
-        .catch(() => {
-          if (!cached) countEl.textContent = "0";
-        })
-        .finally(() => clearTimeout(timer));
+        }
+        if (!cached) countEl.textContent = "0";
+      })();
     })();
   </script>
 
@@ -607,11 +532,9 @@
       headline: "Growing Through Knowledge, Creating Impact Trough Education",
       subheadline: "Bergerak dengan ilmu pengetahuan, berlandaskan nilai-nilai keislaman",
       photoUrl: "profile.png",
-
       phone: "+62",
       email: "2304010014@unimma.ac.id",
       address: "Magelang",
-
       organisasi: [
         { text: "UKM HW UNIMMA 2025-2026 : Ketua Umum", lead: true },
         { text: "FMB UNIMMA 2025-2026 : Ketua Umum", lead: true },
@@ -622,12 +545,10 @@
         { text: "MDMC Kab. Kendal" },
         { text: "PR Pemuda Muhammadiyah" }
       ],
-
       magang: [
         "LPPL Temanggung TV",
         "PPLP SMA Muhammadiyah 1 Muntilan Magelang"
       ],
-
       prestasi: [
         "Juara Harapan 1 Tanding Kelas A DANDIM CUP Nasional 2024",
         "Peserta Lomba Poster Nasional HMPS UIN Abdurrahman Wahid Pekalongan 2025",
@@ -642,21 +563,18 @@
         "Pemateri Kepanduan UKM HW 2026",
         "Pemateri LKKM-PD HMJ PGMI & HES Unimma 2026"
       ],
-
       pendidikan: [
         "SD Negeri 1 Purwosari — 2015",
         "MTs Muhammadiyah 03 Ngargosari — 2018",
         "SMK Muhammadiyah 1 Temanggung — 2021 (Teknik Informatika)",
         "Universitas Muhammadiyah Magelang (S-1 PAI)"
       ],
-
       gallery: [
         { src: "", caption: "foto 1 (.....)" },
         { src: "", caption: "foto 2 (.....)" },
         { src: "", caption: "foto 3 (.....)" },
         { src: "", caption: "foto 4 (.....)" }
       ],
-
       fullAddress: "Kecamatan Sukorejo Kabupaten Kendal, Jawa Tengah 51363",
       links: [
         { label: "🅾 Instagram: sippp.its", url: "https://www.instagram.com/sippp.its" },
@@ -685,22 +603,13 @@
       document.getElementById("cv-address").textContent = p.address;
       document.getElementById("footer-address").textContent = `📍 ${p.fullAddress}`;
 
-      // Jam Berjalan Real-Time (WIB)
       function updateLiveClock() {
         const now = new Date();
         const dateFormatter = new Intl.DateTimeFormat("id-ID", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          timeZone: "Asia/Jakarta"
+          weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
         });
         const timeFormatter = new Intl.DateTimeFormat("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-          timeZone: "Asia/Jakarta"
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Jakarta"
         });
         document.getElementById("live-date").textContent = dateFormatter.format(now);
         document.getElementById("live-clock").textContent = timeFormatter.format(now).replace(/\./g, ":");
@@ -708,11 +617,9 @@
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
 
-      // Render Pengalaman Organisasi (Ketua Umum di atas, lainnya rapi dalam 1 grid)
       function renderOrganisasi(targetId, items) {
         const lead = items.filter(i => i.lead);
         const rest = items.filter(i => !i.lead);
-
         const leadHtml = lead.length ? `
           <div class="grid gap-3 sm:grid-cols-2">
             ${lead.map(i => `
@@ -723,7 +630,6 @@
             `).join("")}
           </div>
         ` : "";
-
         const restHtml = rest.length ? `
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             ${rest.map(i => `
@@ -734,7 +640,6 @@
             `).join("")}
           </div>
         ` : "";
-
         document.getElementById(targetId).innerHTML = leadHtml + restHtml;
       }
 
@@ -752,7 +657,6 @@
       renderCompactCards("prestasi-list", p.prestasi);
       renderCompactCards("pendidikan-list", p.pendidikan);
 
-      // Render Carousel Foto (selalu tampil & bergerak meski src masih kosong)
       const track = document.getElementById("carousel-track");
       const galleryItems = (Array.isArray(p.gallery) && p.gallery.length > 0)
         ? p.gallery
@@ -796,7 +700,6 @@
         } catch (_) {}
       });
 
-      // Neon Streaks & Floating Sparks Canvas
       const canvas = document.getElementById("neon-canvas");
       const ctx = canvas.getContext("2d");
       let w, h, streaks, sparks, t = 0;
