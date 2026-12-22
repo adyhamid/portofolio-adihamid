@@ -112,39 +112,40 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Samakan posisi teks di dalam kartu foto untuk HP seperti di laptop */
+    /* Samakan posisi teks di dalam kartu foto untuk HP seperti di laptop tanpa menutupi poligon */
     @media (max-width: 639px) {
       .profile-text-layer {
         position: absolute !important;
-        inset-x: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         bottom: 0 !important;
         z-index: 25 !important;
         display: flex !important;
         align-items: flex-end !important;
         justify-content: flex-start !important;
-        height: 36% !important;
-        padding: 0 0.45rem 0.45rem 0.45rem !important;
-        background: linear-gradient(to top, rgba(7, 3, 18, 0.92) 0%, rgba(7, 3, 18, 0.55) 55%, transparent 100%) !important;
-        border-bottom-left-radius: 0.75rem;
-        border-bottom-right-radius: 0.75rem;
+        height: 28% !important;
+        padding: 0 0.35rem 0.35rem 0.35rem !important;
+        background: transparent !important;
+        border-radius: 0 !important;
       }
       .profile-text-box {
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 64% !important;
+        max-width: 64% !important;
         min-width: 0 !important;
         text-align: left !important;
-        color: #ffffff !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
+        color: #09090b !important;
+        background: rgba(255, 255, 255, 0.88) !important;
+        backdrop-filter: blur(4px) !important;
+        border-radius: 0.45rem !important;
+        padding: 0.2rem 0.35rem !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
       }
       #card-role {
-        color: #e9d5ff !important;
+        color: #3f3f46 !important;
       }
       #card-origin {
-        background: rgba(168, 85, 247, 0.28) !important;
-        color: #fae8ff !important;
+        background: rgba(168, 85, 247, 0.18) !important;
+        color: #3b0764 !important;
         box-shadow: none !important;
       }
     }
@@ -229,7 +230,7 @@
 
       <!-- Photo Card -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
-        <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-transparent sm:overflow-visible sm:rounded-none">
+        <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
           <div class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%]" aria-hidden="true">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="block h-full w-full">
               <polygon points="0,24 100,0 100,100 0,100" fill="#ffffff" />
@@ -243,7 +244,7 @@
             id="profile-photo"
             src="profile.png"
             alt="Foto Profil Adi Hamid"
-            class="relative z-10 h-full w-full scale-110 object-cover object-top sm:scale-100 sm:object-contain sm:object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
+            class="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
             onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
           />
 
