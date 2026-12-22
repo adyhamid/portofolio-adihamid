@@ -112,7 +112,7 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Samakan posisi teks di dalam kartu foto untuk HP seperti di laptop tanpa menutupi poligon */
+    /* Khusus HP: hilangkan kotak putih, kecilkan font agar pas tanpa mengubah laptop */
     @media (max-width: 639px) {
       .profile-text-layer {
         position: absolute !important;
@@ -124,7 +124,7 @@
         align-items: flex-end !important;
         justify-content: flex-start !important;
         height: 28% !important;
-        padding: 0 0.35rem 0.35rem 0.35rem !important;
+        padding: 0 0.35rem 0.45rem 0.45rem !important;
         background: transparent !important;
         border-radius: 0 !important;
       }
@@ -133,19 +133,26 @@
         max-width: 64% !important;
         min-width: 0 !important;
         text-align: left !important;
-        color: #09090b !important;
-        background: rgba(255, 255, 255, 0.88) !important;
-        backdrop-filter: blur(4px) !important;
-        border-radius: 0.45rem !important;
-        padding: 0.2rem 0.35rem !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+        color: #ffffff !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      #card-name {
+        font-size: 0.72rem !important;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
       }
       #card-role {
-        color: #3f3f46 !important;
+        font-size: 0.56rem !important;
+        color: #f3e8ff !important;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
       }
       #card-origin {
-        background: rgba(168, 85, 247, 0.18) !important;
-        color: #3b0764 !important;
+        background: rgba(168, 85, 247, 0.28) !important;
+        color: #fae8ff !important;
+        font-size: 0.56rem !important;
         box-shadow: none !important;
       }
     }
