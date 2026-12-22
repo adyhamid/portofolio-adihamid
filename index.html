@@ -112,17 +112,23 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Tampilkan teks profil di HP dengan rapi tanpa menabrak foto */
+    /* Teks profil di HP rata kiri di bawah foto agar tidak terpotong atau menabrak */
     @media (max-width: 639px) {
       .profile-text-mobile {
         display: flex !important;
-        justify-content: flex-end;
-        margin-top: 0.45rem;
-        padding-right: 0.15rem;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        margin-top: 0.4rem !important;
+        padding-left: 0.25rem !important;
+        padding-right: 0.25rem !important;
         position: relative;
         z-index: 30;
       }
       .profile-text-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
         background: transparent !important;
         backdrop-filter: none !important;
         box-shadow: none !important;
@@ -239,12 +245,12 @@
           </div>
         </div>
 
-        <!-- Teks profil khusus HP (di bawah-kanan foto, tidak menabrak) -->
+        <!-- Teks profil khusus HP (rata kiri di bawah foto, tidak terpotong) -->
         <div class="profile-text-mobile flex sm:hidden">
-          <div class="profile-text-box max-w-full text-right leading-tight text-white">
+          <div class="profile-text-box min-w-0 overflow-hidden text-left leading-tight text-white">
             <div id="card-name-mobile" class="truncate text-[10px] font-bold tracking-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]"></div>
             <div id="card-role-mobile" class="truncate text-[8px] font-medium text-purple-100/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]"></div>
-            <div id="card-origin-mobile" class="mt-0.5 inline-flex w-fit items-center rounded-full bg-fuchsia-500/25 px-1.5 py-[1px] font-mono text-[8px] font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/40"></div>
+            <div id="card-origin-mobile" class="mt-0.5 inline-flex max-w-full items-center truncate rounded-full bg-fuchsia-500/25 px-1.5 py-[1px] font-mono text-[8px] font-semibold text-fuchsia-100 ring-1 ring-fuchsia-300/40"></div>
           </div>
         </div>
 
