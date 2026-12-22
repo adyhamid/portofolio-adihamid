@@ -112,32 +112,32 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Bersihkan kotak putih di belakang teks profil pada layar HP tanpa merusak foto */
+    /* Geser teks profil ke bawah-kanan di HP saja agar tidak menabrak foto */
     @media (max-width: 639px) {
+      .profile-text-layer {
+        position: static !important;
+        height: auto !important;
+        width: 100% !important;
+        margin-top: 0.4rem !important;
+        padding: 0 !important;
+        justify-content: flex-end !important;
+      }
       .profile-text-box {
+        width: auto !important;
+        max-width: 100% !important;
         background: transparent !important;
         backdrop-filter: none !important;
         box-shadow: none !important;
-        width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+        padding: 0 !important;
+        text-align: right !important;
       }
       #card-name,
       #card-role,
       #card-origin {
         background: transparent !important;
         box-shadow: none !important;
-        font-size: 6.5px !important;
-        line-height: 1.1 !important;
-      }
-      #card-origin {
-        padding: 1px 4px !important;
-        font-size: 5.5px !important;
       }
     }
-  </style>
-</head>
-<body class="relative antialiased selection:bg-fuchsia-500/35 selection:text-fuchsia-100">
 
   <!-- Animated Neon Canvas + Aura -->
   <canvas id="neon-canvas" aria-hidden="true"></canvas>
