@@ -507,7 +507,7 @@
     })();
   </script>
 
-  <!-- Penghitung Pengunjung (Selalu +1 tiap buka halaman + fallback aman) -->
+  <!-- Penghitung Pengunjung (Total terpusat lintas device + 1x per device) -->
   <script>
     (() => {
       const countEl = document.getElementById("profile-visitor-count");
@@ -515,19 +515,25 @@
 
       const namespace = "adi-hamid-cv-web";
       const key = "profile-visits";
-      const cacheKey = "cv_last_server_visits";
-      const localKey = "cv_local_visits_fallback";
+      const deviceSeenKey = "cv_device_counted_v1";
+      const serverDisplayCacheKey = "cv_shared_counter_display";
 
-      const prevCached = Number(localStorage.getItem(cacheKey) || 0);
-      const prevLocal = Number(localStorage.getItem(localKey) || 0);
-      const optimisticLocal = Math.max(prevCached, prevLocal) + 1;
-      localStorage.setItem(localKey, String(optimisticLocal));
-      countEl.textContent = String(optimisticLocal);
+      const cachedShared = localStorage.getItem(serverDisplayCacheKey);
+      if (cachedShared && /^\d+$/.test(cachedShared)) {
+        countEl.textContent = cachedShared;
+      }
 
-      const endpoints = [
-        `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`,
-        `https://api.countapi.xyz/hit/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`
-      ];
+      const alreadyCountedOnDevice = localStorage.getItem(deviceSeenKey) === "1";
+
+      const endpoints = alreadyCountedOnDevice
+        ? [
+            `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/`,
+            `https://api.countapi.xyz/get/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`
+          ]
+        : [
+            `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`,
+            `https://api.countapi.xyz/hit/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`
+          ];
 
       const extractCount = (data) => {
         if (typeof data?.count === "number") return data.count;
@@ -536,14 +542,7 @@
         return null;
       };
 
-      const pingImageFallback = () => {
-        const img = new Image();
-        img.referrerPolicy = "no-referrer";
-        img.src = `https://hits.sh/${encodeURIComponent(namespace)}-${encodeURIComponent(key)}.svg?t=${Date.now()}`;
-      };
-
       (async () => {
-        let serverUpdated = false;
         for (const url of endpoints) {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 5000);
@@ -556,21 +555,17 @@
             if (!res.ok) continue;
             const data = await res.json();
             const val = extractCount(data);
-            if (typeof val === "number" && val > 0) {
-              localStorage.setItem(cacheKey, String(val));
-              localStorage.setItem(localKey, String(val));
+            if (typeof val === "number" && val >= 0) {
+              localStorage.setItem(serverDisplayCacheKey, String(val));
+              localStorage.setItem(deviceSeenKey, "1");
               countEl.textContent = String(val);
-              serverUpdated = true;
               clearTimeout(timer);
-              break;
+              return;
             }
           } catch (_) {
           } finally {
             clearTimeout(timer);
           }
-        }
-        if (!serverUpdated) {
-          pingImageFallback();
         }
       })();
     })();
