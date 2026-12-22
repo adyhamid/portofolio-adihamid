@@ -610,24 +610,34 @@
 
       const namespace = "adi-hamid-cv-web";
       const key = "profile-visits";
-      const localKey = "cv_local_visits";
+      const cacheKey = "cv_last_server_visits";
+      const sessionGuardKey = "cv_counted_session";
 
-      const setLocalFallback = () => {
-        const next = (Number(localStorage.getItem(localKey)) || 0) + 1;
-        localStorage.setItem(localKey, String(next));
-        countEl.textContent = String(next);
-      };
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) countEl.textContent = cached;
 
-      fetch(`https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/up`)
+      const alreadyCounted = sessionStorage.getItem(sessionGuardKey) === "1";
+      const action = alreadyCounted ? "get" : "up";
+      const url = `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}/${action}`;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+
+      fetch(url, { cache: "no-store", signal: controller.signal })
         .then((res) => (res.ok ? res.json() : Promise.reject()))
         .then((data) => {
-          if (typeof data?.count === "number") {
-            countEl.textContent = String(data.count);
-          } else {
-            setLocalFallback();
+          const val = typeof data?.count === "number" ? data.count : data?.value;
+          if (typeof val === "number") {
+            const text = String(val);
+            countEl.textContent = text;
+            localStorage.setItem(cacheKey, text);
+            sessionStorage.setItem(sessionGuardKey, "1");
           }
         })
-        .catch(setLocalFallback);
+        .catch(() => {
+          if (!cached) countEl.textContent = "0";
+        })
+        .finally(() => clearTimeout(timer));
     })();
   </script>
 
