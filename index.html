@@ -366,7 +366,7 @@
     </section>
 
     <!-- Contact Footer -->
-    <section id="contact" class="pb-16 pt-4">
+    <section id="contact" class="pb-5 pt-4">
       <div class="rounded-3xl border border-fuchsia-300/35 bg-gradient-to-br from-fuchsia-700/35 via-violet-950/75 to-zinc-950/90 p-7 sm:p-9 backdrop-blur-xl shadow-[0_0_60px_rgba(168,85,247,0.3)]">
         <div class="grid gap-6 md:grid-cols-[1.25fr_0.95fr] md:items-center">
           <!-- Kiri: Address, Teks Alamat, IG & FB -->
@@ -377,6 +377,67 @@
               <div id="contact-links" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
+
+          <!-- Kanan: Kotak Gambar Maps (Klik ke share.google) -->
+          <a
+            id="footer-map-link"
+            href="https://share.google/hvsxHMkbSoRjh6OuK"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Buka lokasi di Google Maps"
+            class="group relative block h-44 w-full overflow-hidden rounded-2xl border border-fuchsia-300/30 bg-zinc-950/70 shadow-lg transition hover:border-fuchsia-300/75 sm:h-48"
+          >
+            <img
+              id="footer-map-img"
+              src="maps-sukorejo.png"
+              alt="Peta lokasi Kecamatan Sukorejo, Kabupaten Kendal"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-full w-full flex-col items-center justify-center gap-1 bg-zinc-900/90 p-4 text-center text-xs text-purple-100">
+              <span class="text-2xl">🗺️</span>
+              <span class="font-medium">Buka Google Maps</span>
+              <span class="text-purple-200/70">Upload maps-sukorejo.png di root repo</span>
+            </div>
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full border border-white/20 bg-zinc-950/80 px-3 py-1 text-xs text-white backdrop-blur-sm">
+              Buka Maps ↗
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tombol Unduh CV + Pengunjung Profil di paling bawah (jarak rapat) -->
+    <div id="cv-download-wrap" class="mt-4 mb-6 flex flex-col items-center gap-2.5">
+      <button
+        id="btn-open-cv-password"
+        type="button"
+        class="group inline-flex items-center gap-3 rounded-2xl border border-white/40 bg-white/10 px-5 py-3 text-base font-semibold text-white shadow-lg transition hover:bg-white/20"
+      >
+        <span
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white/15 text-white transition group-hover:scale-105 group-hover:bg-white/25"
+          aria-hidden="true"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 5v12" />
+            <path d="m6 12 6 6 6-6" />
+          </svg>
+        </span>
+        <span>Unduh CV</span>
+      </button>
+
+      <p class="rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-medium text-purple-100/90">
+        Pengunjung Profil = <span id="profile-visitor-count" class="font-bold text-white">—</span> kali dikunjungi
+      </p>
+    </div>
 
           <!-- Kanan: Kotak Gambar Maps (Klik ke share.google) -->
           <a
