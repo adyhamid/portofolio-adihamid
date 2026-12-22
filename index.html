@@ -120,7 +120,32 @@
       box-shadow: none !important;
       backdrop-filter: none !important;
     }
-  </style>
+  @media (max-width: 639px) {
+    #card-name,
+    #card-role,
+    #card-origin {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      color: #ffffff !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85) !important;
+    }
+
+    #card-name:is(div, p, h1, h2, h3, span),
+    #card-name:has(~ #card-role),
+    #card-role:has(~ #card-origin),
+    [id="card-name"] {
+      background: transparent !important;
+    }
+
+    div:has(> #card-name),
+    div:has(#card-name):has(#card-origin) {
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.88), rgba(9, 9, 11, 0.45), transparent) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+</style>
 </head>
 <body class="relative antialiased selection:bg-fuchsia-500/35 selection:text-fuchsia-100">
 
