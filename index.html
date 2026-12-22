@@ -312,7 +312,7 @@
         </div>
       </div>
     </section>
-    
+
     <!-- Pendidikan -->
     <section id="pendidikan" class="py-8">
       <h2 class="flex items-center gap-2.5 text-xl font-semibold text-white sm:text-2xl">
@@ -321,7 +321,7 @@
       </h2>
       <div id="pendidikan-list" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </section>
-    
+
     <!-- Pengalaman Organisasi -->
     <section id="organisasi" class="py-8">
       <h2 class="flex items-center gap-2.5 text-xl font-semibold text-white sm:text-2xl">
@@ -639,225 +639,226 @@
   </script>
 
   <script>
-    const p = PROFILE_DATA;
-    document.title = `Portfolio & CV — ${p.name}`;
-    document.getElementById("nav-initials").textContent = p.initials;
-    document.getElementById("nav-name").textContent = p.name;
-    document.getElementById("hero-badge").textContent = p.badge;
-    document.getElementById("hero-headline").textContent = p.headline;
-    document.getElementById("hero-subheadline").textContent = p.subheadline;
-    document.getElementById("profile-photo").src = `${p.photoUrl}?v=2`;
-    document.getElementById("fallback-initials").textContent = p.initials;
-    document.getElementById("card-name").textContent = p.name;
-    document.getElementById("card-role").textContent = p.role;
-    document.getElementById("card-origin").textContent = p.originShort;
+    (() => {
+      const p = PROFILE_DATA;
+      document.title = `Portfolio & CV — ${p.name}`;
+      document.getElementById("nav-initials").textContent = p.initials;
+      document.getElementById("nav-name").textContent = p.name;
+      document.getElementById("hero-badge").textContent = p.badge;
+      document.getElementById("hero-headline").textContent = p.headline;
+      document.getElementById("hero-subheadline").textContent = p.subheadline;
+      document.getElementById("profile-photo").src = `${p.photoUrl}?v=2`;
+      document.getElementById("fallback-initials").textContent = p.initials;
+      document.getElementById("card-name").textContent = p.name;
+      document.getElementById("card-role").textContent = p.role;
+      document.getElementById("card-origin").textContent = p.originShort;
 
-    document.getElementById("cv-phone").textContent = p.phone;
-    document.getElementById("cv-email").textContent = p.email;
-    document.getElementById("cv-address").textContent = p.address;
-    document.getElementById("footer-address").textContent = `📍 ${p.fullAddress}`;
-  </script>
+      document.getElementById("cv-phone").textContent = p.phone;
+      document.getElementById("cv-email").textContent = p.email;
+      document.getElementById("cv-address").textContent = p.address;
+      document.getElementById("footer-address").textContent = `📍 ${p.fullAddress}`;
 
-    // Jam Berjalan Real-Time (WIB)
-    function updateLiveClock() {
-      const now = new Date();
-      const dateFormatter = new Intl.DateTimeFormat("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Asia/Jakarta"
-      });
-      const timeFormatter = new Intl.DateTimeFormat("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-        timeZone: "Asia/Jakarta"
-      });
-      document.getElementById("live-date").textContent = dateFormatter.format(now);
-      document.getElementById("live-clock").textContent = timeFormatter.format(now).replace(/\./g, ":");
-    }
-    updateLiveClock();
-    setInterval(updateLiveClock, 1000);
+      // Jam Berjalan Real-Time (WIB)
+      function updateLiveClock() {
+        const now = new Date();
+        const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "Asia/Jakarta"
+        });
+        const timeFormatter = new Intl.DateTimeFormat("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+          timeZone: "Asia/Jakarta"
+        });
+        document.getElementById("live-date").textContent = dateFormatter.format(now);
+        document.getElementById("live-clock").textContent = timeFormatter.format(now).replace(/\./g, ":");
+      }
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
 
-    // Render Pengalaman Organisasi (Ketua Umum di atas, lainnya rapi dalam 1 grid)
-    function renderOrganisasi(targetId, items) {
-      const lead = items.filter(i => i.lead);
-      const rest = items.filter(i => !i.lead);
+      // Render Pengalaman Organisasi (Ketua Umum di atas, lainnya rapi dalam 1 grid)
+      function renderOrganisasi(targetId, items) {
+        const lead = items.filter(i => i.lead);
+        const rest = items.filter(i => !i.lead);
 
-      const leadHtml = lead.length ? `
-        <div class="grid gap-3 sm:grid-cols-2">
-          ${lead.map(i => `
-            <div class="rounded-2xl border border-fuchsia-300/45 bg-gradient-to-r from-fuchsia-600/25 via-violet-950/75 to-zinc-950/90 px-4 py-3.5 shadow-[0_0_24px_rgba(192,132,252,0.18)]">
-              <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-fuchsia-200">Ketua Umum</p>
-              <p class="mt-1 text-sm font-semibold text-white sm:text-base">${i.text}</p>
-            </div>
-          `).join("")}
-        </div>
-      ` : "";
-
-      const restHtml = rest.length ? `
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          ${rest.map(i => `
-            <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/40 transition">
-              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400"></span>
-              <p class="text-sm font-medium leading-snug text-purple-50">${i.text}</p>
-            </div>
-          `).join("")}
-        </div>
-      ` : "";
-
-      document.getElementById(targetId).innerHTML = leadHtml + restHtml;
-    }
-
-    function renderCompactCards(targetId, items) {
-      document.getElementById(targetId).innerHTML = items.map(text => `
-        <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/45 transition">
-          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9]"></span>
-          <p class="text-sm font-medium leading-snug text-purple-50">${text}</p>
-        </div>
-      `).join("");
-    }
-
-    renderOrganisasi("organisasi-list", p.organisasi);
-    renderCompactCards("magang-list", p.magang);
-    renderCompactCards("prestasi-list", p.prestasi);
-    renderCompactCards("pendidikan-list", p.pendidikan);
-
-    // Render Carousel Foto (selalu tampil & bergerak meski src masih kosong)
-    const track = document.getElementById("carousel-track");
-    const galleryItems = (Array.isArray(p.gallery) && p.gallery.length > 0)
-      ? p.gallery
-      : Array.from({ length: 4 }, () => ({ src: "", caption: "foto masih (.....)" }));
-    const doubledGallery = [...galleryItems, ...galleryItems];
-    track.innerHTML = doubledGallery.map(item => {
-      const hasSrc = Boolean(item.src && item.src.trim());
-      return `
-        <figure class="relative h-56 w-72 shrink-0 overflow-hidden rounded-2xl border border-dashed border-fuchsia-300/35 bg-zinc-950/75 sm:h-64 sm:w-80">
-          ${hasSrc
-            ? `<img src="${item.src}" alt="${item.caption}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
-            : ""
-          }
-          <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-gradient-to-br from-fuchsia-950/40 via-zinc-950 to-black p-4 text-center">
-            <span class="text-2xl opacity-65">🖼️</span>
-            <p class="mt-2 font-mono text-xs text-fuchsia-200/75">on going</p>
+        const leadHtml = lead.length ? `
+          <div class="grid gap-3 sm:grid-cols-2">
+            ${lead.map(i => `
+              <div class="rounded-2xl border border-fuchsia-300/45 bg-gradient-to-r from-fuchsia-600/25 via-violet-950/75 to-zinc-950/90 px-4 py-3.5 shadow-[0_0_24px_rgba(192,132,252,0.18)]">
+                <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-fuchsia-200">Ketua Umum</p>
+                <p class="mt-1 text-sm font-semibold text-white sm:text-base">${i.text}</p>
+              </div>
+            `).join("")}
           </div>
-          <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 py-3 text-xs font-medium text-white">
-            ${item.caption}
-          </figcaption>
-        </figure>
-      `;
-    }).join("");
+        ` : "";
 
-    document.getElementById("contact-links").innerHTML = p.links.map(l => `
-      <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">
-        <span>${l.label}</span>
-        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 17 17 7" />
-          <path d="M8 7h9v9" />
-        </svg>
-      </a>
-    `).join("");
+        const restHtml = rest.length ? `
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            ${rest.map(i => `
+              <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/40 transition">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400"></span>
+                <p class="text-sm font-medium leading-snug text-purple-50">${i.text}</p>
+              </div>
+            `).join("")}
+          </div>
+        ` : "";
 
-    document.getElementById("copy-cv-email").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(p.email);
-        const badge = document.getElementById("cv-email-badge");
-        badge.textContent = "Tersalin!";
-        setTimeout(() => (badge.textContent = "Salin"), 1800);
-      } catch (_) {}
-    });
+        document.getElementById(targetId).innerHTML = leadHtml + restHtml;
+      }
 
-    // Neon Streaks & Floating Sparks Canvas
-    const canvas = document.getElementById("neon-canvas");
-    const ctx = canvas.getContext("2d");
-    let w, h, streaks, sparks, t = 0;
+      function renderCompactCards(targetId, items) {
+        document.getElementById(targetId).innerHTML = items.map(text => `
+          <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/45 transition">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9]"></span>
+            <p class="text-sm font-medium leading-snug text-purple-50">${text}</p>
+          </div>
+        `).join("");
+      }
 
-    function resizeCanvas() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      streaks = Array.from({ length: 7 }, (_, i) => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        len: 220 + Math.random() * 280,
-        speed: 1.4 + Math.random() * 2.1,
-        angle: -0.46,
-        alpha: 0.25 + Math.random() * 0.45,
-        hue: i % 2 === 0 ? "216, 180, 254" : "129, 140, 248"
-      }));
-      sparks = Array.from({ length: 26 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1.2 + Math.random() * 2.6,
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: -0.3 - Math.random() * 0.85,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
+      renderOrganisasi("organisasi-list", p.organisasi);
+      renderCompactCards("magang-list", p.magang);
+      renderCompactCards("prestasi-list", p.prestasi);
+      renderCompactCards("pendidikan-list", p.pendidikan);
 
-    function drawNeon() {
-      t += 0.02;
-      ctx.clearRect(0, 0, w, h);
+      // Render Carousel Foto (selalu tampil & bergerak meski src masih kosong)
+      const track = document.getElementById("carousel-track");
+      const galleryItems = (Array.isArray(p.gallery) && p.gallery.length > 0)
+        ? p.gallery
+        : Array.from({ length: 4 }, () => ({ src: "", caption: "foto masih (.....)" }));
+      const doubledGallery = [...galleryItems, ...galleryItems];
+      track.innerHTML = doubledGallery.map(item => {
+        const hasSrc = Boolean(item.src && item.src.trim());
+        return `
+          <figure class="relative h-56 w-72 shrink-0 overflow-hidden rounded-2xl border border-dashed border-fuchsia-300/35 bg-zinc-950/75 sm:h-64 sm:w-80">
+            ${hasSrc
+              ? `<img src="${item.src}" alt="${item.caption}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+              : ""
+            }
+            <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-gradient-to-br from-fuchsia-950/40 via-zinc-950 to-black p-4 text-center">
+              <span class="text-2xl opacity-65">🖼️</span>
+              <p class="mt-2 font-mono text-xs text-fuchsia-200/75">on going</p>
+            </div>
+            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 py-3 text-xs font-medium text-white">
+              ${item.caption}
+            </figcaption>
+          </figure>
+        `;
+      }).join("");
 
-      for (let g = 0; g < 2; g++) {
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 28) {
-          const y = h * (0.28 + g * 0.36) + Math.sin(x * 0.004 + t * (1.2 + g * 0.4)) * 55;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+      document.getElementById("contact-links").innerHTML = p.links.map(l => `
+        <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">
+          <span>${l.label}</span>
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+        </a>
+      `).join("");
+
+      document.getElementById("copy-cv-email").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(p.email);
+          const badge = document.getElementById("cv-email-badge");
+          badge.textContent = "Tersalin!";
+          setTimeout(() => (badge.textContent = "Salin"), 1800);
+        } catch (_) {}
+      });
+
+      // Neon Streaks & Floating Sparks Canvas
+      const canvas = document.getElementById("neon-canvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, streaks, sparks, t = 0;
+
+      function resizeCanvas() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        streaks = Array.from({ length: 7 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          len: 220 + Math.random() * 280,
+          speed: 1.4 + Math.random() * 2.1,
+          angle: -0.46,
+          alpha: 0.25 + Math.random() * 0.45,
+          hue: i % 2 === 0 ? "216, 180, 254" : "129, 140, 248"
+        }));
+        sparks = Array.from({ length: 26 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.2 + Math.random() * 2.6,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: -0.3 - Math.random() * 0.85,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function drawNeon() {
+        t += 0.02;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let g = 0; g < 2; g++) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 28) {
+            const y = h * (0.28 + g * 0.36) + Math.sin(x * 0.004 + t * (1.2 + g * 0.4)) * 55;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = g === 0 ? "rgba(192, 132, 252, 0.22)" : "rgba(129, 140, 248, 0.16)";
+          ctx.lineWidth = 3;
+          ctx.shadowColor = "rgba(168, 85, 247, 0.85)";
+          ctx.shadowBlur = 22;
+          ctx.stroke();
         }
-        ctx.strokeStyle = g === 0 ? "rgba(192, 132, 252, 0.22)" : "rgba(129, 140, 248, 0.16)";
-        ctx.lineWidth = 3;
-        ctx.shadowColor = "rgba(168, 85, 247, 0.85)";
-        ctx.shadowBlur = 22;
-        ctx.stroke();
-      }
 
-      ctx.shadowColor = "rgba(216, 180, 254, 0.95)";
-      ctx.shadowBlur = 18;
-      for (const s of streaks) {
-        s.x += Math.cos(s.angle) * s.speed * 2.4;
-        s.y += Math.sin(s.angle) * s.speed * 2.4;
-        if (s.x > w + 260 || s.y < -220) {
-          s.x = -180 + Math.random() * (w * 0.6);
-          s.y = h * 0.2 + Math.random() * (h * 0.9);
+        ctx.shadowColor = "rgba(216, 180, 254, 0.95)";
+        ctx.shadowBlur = 18;
+        for (const s of streaks) {
+          s.x += Math.cos(s.angle) * s.speed * 2.4;
+          s.y += Math.sin(s.angle) * s.speed * 2.4;
+          if (s.x > w + 260 || s.y < -220) {
+            s.x = -180 + Math.random() * (w * 0.6);
+            s.y = h * 0.2 + Math.random() * (h * 0.9);
+          }
+          const x2 = s.x - Math.cos(s.angle) * s.len;
+          const y2 = s.y - Math.sin(s.angle) * s.len;
+          const grad = ctx.createLinearGradient(s.x, s.y, x2, y2);
+          grad.addColorStop(0, `rgba(${s.hue}, 0)`);
+          grad.addColorStop(0.5, `rgba(${s.hue}, ${s.alpha})`);
+          grad.addColorStop(1, `rgba(${s.hue}, 0)`);
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.stroke();
         }
-        const x2 = s.x - Math.cos(s.angle) * s.len;
-        const y2 = s.y - Math.sin(s.angle) * s.len;
-        const grad = ctx.createLinearGradient(s.x, s.y, x2, y2);
-        grad.addColorStop(0, `rgba(${s.hue}, 0)`);
-        grad.addColorStop(0.5, `rgba(${s.hue}, ${s.alpha})`);
-        grad.addColorStop(1, `rgba(${s.hue}, 0)`);
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y);
-        ctx.lineTo(x2, y2);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+
+        for (const sp of sparks) {
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          if (sp.y < -20) { sp.y = h + 20; sp.x = Math.random() * w; }
+          if (sp.x < -20) sp.x = w + 20;
+          if (sp.x > w + 20) sp.x = -20;
+          const pulse = 0.35 + 0.65 * Math.sin(t * 2.4 + sp.phase);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(232, 121, 249, ${pulse})`;
+          ctx.shadowColor = "rgba(217, 70, 239, 1)";
+          ctx.shadowBlur = 14;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(drawNeon);
       }
 
-      for (const sp of sparks) {
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        if (sp.y < -20) { sp.y = h + 20; sp.x = Math.random() * w; }
-        if (sp.x < -20) sp.x = w + 20;
-        if (sp.x > w + 20) sp.x = -20;
-        const pulse = 0.35 + 0.65 * Math.sin(t * 2.4 + sp.phase);
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(232, 121, 249, ${pulse})`;
-        ctx.shadowColor = "rgba(217, 70, 239, 1)";
-        ctx.shadowBlur = 14;
-        ctx.fill();
-      }
-
-      requestAnimationFrame(drawNeon);
-    }
-
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    drawNeon();
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      drawNeon();
+    })();
   </script>
 </body>
 </html>
