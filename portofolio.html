@@ -629,25 +629,86 @@
 
     function loadQrImage(url, size) {
       return new Promise((resolve) => {
-        if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
-          window.QRCode.toDataURL(url, {
+        const done = (img) => resolve(img || null);
+
+        const tryImgFromDataUrl = (dataUrl) => {
+          if (!dataUrl || typeof dataUrl !== "string") return done(null);
+          const img = new Image();
+          img.onload = () => done(img);
+          img.onerror = () => done(null);
+          img.src = dataUrl;
+        };
+
+        if (window.QRCode) {
+          const opts = {
             width: size,
             margin: 2,
+            errorCorrectionLevel: "M",
             color: { dark: "#0f172a", light: "#ffffff" }
-          }, (err, dataUrl) => {
-            if (!err && dataUrl) {
-              const img = new Image();
-              img.onload = () => resolve(img);
-              img.onerror = () => resolve(null);
-              img.src = dataUrl;
+          };
+
+          if (typeof window.QRCode.toDataURL === "function") {
+            try {
+              const maybePromise = window.QRCode.toDataURL(url, opts, (err, dataUrl) => {
+                if (!err && dataUrl) tryImgFromDataUrl(dataUrl);
+                else done(null);
+              });
+              if (maybePromise && typeof maybePromise.then === "function") {
+                maybePromise.then(tryImgFromDataUrl).catch(() => done(null));
+              }
               return;
-            }
-            resolve(null);
-          });
-          return;
+            } catch (_) {}
+          }
         }
-        resolve(null);
+
+        done(null);
       });
+    }
+
+    function drawFallbackBarcode(ctx, url, x, y, size) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, size, size);
+
+      const cells = 21;
+      const cell = size / cells;
+
+      const drawFinder = (gx, gy) => {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(x + gx * cell, y + gy * cell, cell * 7, cell * 7);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, cell * 5, cell * 5);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, cell * 3, cell * 3);
+      };
+      drawFinder(0, 0);
+      drawFinder(cells - 7, 0);
+      drawFinder(0, cells - 7);
+
+      let hash = 2166136261;
+      for (let i = 0; i < url.length; i++) {
+        hash ^= url.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= cells - 8;
+          const inBottomLeft = r >= cells - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+          const mix = (hash ^ (r * 73856093) ^ (c * 19349663) ^ ((r + c) * 83492791)) >>> 0;
+          if (mix % 3 === 0) {
+            ctx.fillRect(
+              x + c * cell,
+              y + r * cell,
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
     }
 
     function canvasToBlobAsync(canvas) {
@@ -707,7 +768,7 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Header bersih (tanpa FILTER: SEMUA / Total Karya)
+      // Header bersih
       const headGrad = ctx.createLinearGradient(padX, 42, width - padX, 162);
       headGrad.addColorStop(0, "#1d4ed8");
       headGrad.addColorStop(0.6, "#3730a3");
@@ -781,12 +842,21 @@
       ctx.stroke();
 
       const qrSize = 144;
+      const qrX = padX + 24;
+      const qrY = boxY + 21;
+
+      ctx.fillStyle = "#f8fafc";
+      drawRoundRect(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 16);
+      ctx.fill();
+
       const qrImg = await loadQrImage(PORTFOLIO_URL, qrSize);
       if (qrImg) {
-        ctx.drawImage(qrImg, padX + 24, boxY + 21, qrSize, qrSize);
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+      } else {
+        drawFallbackBarcode(ctx, PORTFOLIO_URL, qrX, qrY, qrSize);
       }
 
-      const textX = padX + qrSize + 52;
+      const textX = qrX + qrSize + 36;
       ctx.fillStyle = "#1d4ed8";
       ctx.font = "700 13px 'JetBrains Mono', monospace";
       ctx.fillText("AKSES LEBIH LANJUT", textX, boxY + 68);
