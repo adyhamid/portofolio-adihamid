@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark scroll-smooth">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,95 +7,58 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bh-bg: #f4f1ea;
+      --bh-surface: #ffffff;
+      --bh-ink: #111111;
+      --bh-muted: #4a4a52;
+      --bh-blue: #1d4ed8;
+      --bh-yellow: #facc15;
+      --bh-red: #dc2626;
+      --bh-orange: #ea580c;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #070312;
-      color: #f8f7ff;
+      background-color: var(--bh-bg);
+      color: var(--bh-ink);
       overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
     }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Canvas Neon Bergerak Aktif */
-    #neon-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -11;
-      pointer-events: none;
+    .bh-box {
+      background: var(--bh-surface);
+      border: 2px solid var(--bh-ink);
+      box-shadow: 5px 5px 0 var(--bh-ink);
+    }
+    .bh-box-sm {
+      background: var(--bh-surface);
+      border: 2px solid var(--bh-ink);
+      box-shadow: 3px 3px 0 var(--bh-ink);
+    }
+    .bh-btn {
+      border: 2px solid var(--bh-ink);
+      box-shadow: 4px 4px 0 var(--bh-ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .bh-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--bh-ink);
+    }
+    .bh-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--bh-ink);
     }
 
-    /* Lapisan Neon Glow Tambahan yang Berdenyut */
-    .neon-aura {
-      position: fixed;
-      inset: 0;
-      z-index: -10;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .aura-orb {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(85px);
-      opacity: 0.72;
-      will-change: transform, opacity;
-    }
-    .aura-top {
-      width: 760px;
-      height: 420px;
-      top: -150px;
-      left: 50%;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.92), rgba(109, 40, 217, 0.45) 55%, transparent 75%);
-      animation: auraTopMove 7s ease-in-out infinite alternate;
-    }
-    .aura-right {
-      width: 480px;
-      height: 480px;
-      top: 16%;
-      right: -120px;
-      background: radial-gradient(circle, rgba(192, 132, 252, 0.75), rgba(124, 58, 237, 0.25) 65%, transparent 80%);
-      animation: auraRightMove 9s ease-in-out infinite alternate;
-    }
-    .aura-bottom {
-      width: 560px;
-      height: 380px;
-      bottom: -130px;
-      left: -90px;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.72), rgba(79, 70, 229, 0.28) 65%, transparent 80%);
-      animation: auraBottomMove 11s ease-in-out infinite alternate;
-    }
-
-    @keyframes auraTopMove {
-      0%   { transform: translate(-60%, 0px) scale(0.96); opacity: 0.65; }
-      50%  { transform: translate(-44%, 38px) scale(1.12); opacity: 0.95; }
-      100% { transform: translate(-54%, 14px) scale(1.04); opacity: 0.8; }
-    }
-    @keyframes auraRightMove {
-      0%   { transform: translate(0px, 0px) scale(0.95); opacity: 0.55; }
-      100% { transform: translate(-110px, 75px) scale(1.22); opacity: 0.92; }
-    }
-    @keyframes auraBottomMove {
-      0%   { transform: translate(0px, 0px) scale(1); opacity: 0.55; }
-      100% { transform: translate(120px, -65px) scale(1.18); opacity: 0.88; }
-    }
-
-    .photo-neon-frame {
-      box-shadow:
-        0 0 0 1px rgba(216, 180, 254, 0.35),
-        0 0 22px rgba(168, 85, 247, 0.32),
-        0 16px 36px rgba(0, 0, 0, 0.58);
-    }
-
-    .neon-btn-glow {
-      box-shadow: 0 0 24px rgba(192, 132, 252, 0.38);
-    }
-
-    /* Carousel Slide Ke Kiri (Seamless Infinite Loop) */
+    /* Carousel Slide Ke Kiri */
     .carousel-viewport {
       overflow: hidden;
-      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
     }
     .carousel-track {
       display: flex;
@@ -112,7 +75,7 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* Khusus HP (Android & iPhone): lebarkan sedikit agar muat "Mahasiswa & Educa...", laptop tetap */
+    /* Khusus HP: teks gelap di atas bidang putih miring, tidak nabrak jas */
     @media (max-width: 639px) {
       .profile-text-layer {
         position: absolute !important;
@@ -126,84 +89,67 @@
         height: 22% !important;
         padding: 0 0.25rem 0.45rem 0.4rem !important;
         background: transparent !important;
-        border-radius: 0 !important;
       }
       .profile-text-box {
         width: 44% !important;
         max-width: 44% !important;
         min-width: 0 !important;
         text-align: left !important;
-        color: #09090b !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
       }
       #card-name {
         font-size: clamp(6.5px, 1.9vw, 9px) !important;
         line-height: 1.1 !important;
-        color: #09090b !important;
-        text-shadow: none !important;
+        color: #111111 !important;
       }
       #card-role {
         font-size: clamp(5px, 1.4vw, 7px) !important;
         line-height: 1.15 !important;
         color: #3f3f46 !important;
-        text-shadow: none !important;
       }
       #card-origin {
-        background: rgba(168, 85, 247, 0.16) !important;
-        color: #3b0764 !important;
+        background: var(--bh-yellow) !important;
+        color: #111111 !important;
+        border: 1px solid #111111 !important;
         font-size: clamp(5px, 1.4vw, 7px) !important;
-        padding: 1px 3px !important;
-        box-shadow: none !important;
+        padding: 1px 4px !important;
       }
     }
   </style>
 </head>
-<body class="relative antialiased selection:bg-fuchsia-500/35 selection:text-fuchsia-100">
-
-  <!-- Animated Neon Canvas + Aura -->
-  <canvas id="neon-canvas" aria-hidden="true"></canvas>
-  <div class="neon-aura" aria-hidden="true">
-    <div class="aura-orb aura-top"></div>
-    <div class="aura-orb aura-right"></div>
-    <div class="aura-orb aura-bottom"></div>
-  </div>
+<body class="relative antialiased selection:bg-yellow-300 selection:text-zinc-950">
 
   <!-- Top Live Clock Bar -->
-  <div class="border-b border-fuchsia-300/15 bg-zinc-950/75 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-purple-100/90">
+  <div class="border-b-2 border-zinc-950 bg-zinc-950 text-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
       <div class="flex items-center gap-2">
-        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></span>
-        <span class="font-mono text-[11px] uppercase tracking-wider text-fuchsia-300">Live Clock</span>
-        <span id="live-date" class="text-purple-100/85"></span>
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-yellow-400"></span>
+        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-yellow-300">Live Clock</span>
+        <span id="live-date" class="text-zinc-200"></span>
       </div>
-      <div class="flex items-center gap-2 font-mono text-xs font-semibold text-white">
-        <span id="live-clock" class="tabular-nums tracking-wider text-fuchsia-100"></span>
-        <span class="rounded bg-fuchsia-500/20 border border-fuchsia-300/30 px-1.5 py-0.5 text-[10px] text-fuchsia-200">WIB</span>
+      <div class="flex items-center gap-2 font-mono text-xs font-bold">
+        <span id="live-clock" class="tabular-nums tracking-wider"></span>
+        <span class="bg-blue-600 px-1.5 py-0.5 text-[10px] text-white">WIB</span>
       </div>
     </div>
   </div>
 
-  <!-- Floating Pill Navbar -->
+  <!-- Navbar Bauhaus -->
   <header class="sticky top-3 z-40 px-4 pt-2.5">
-    <div class="mx-auto flex max-w-5xl items-center justify-between rounded-full border border-fuchsia-300/25 bg-zinc-950/65 px-3 py-2 backdrop-blur-xl shadow-[0_0_28px_rgba(139,92,246,0.25)]">
-      <a href="#" class="flex items-center gap-2 pl-1 pr-2">
-        <span id="nav-initials" class="flex h-8 w-8 items-center justify-center rounded-full bg-violet-500 text-xs font-semibold text-white shadow-[0_0_18px_rgba(192,132,252,0.85)]"></span>
-        <span id="nav-name" class="text-sm font-medium text-white"></span>
+    <div class="bh-box mx-auto flex max-w-5xl items-center justify-between px-3 py-2">
+      <a href="#" class="flex items-center gap-2.5 pl-1 pr-2">
+        <span id="nav-initials" class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-zinc-950 bg-red-600 text-xs font-extrabold text-white"></span>
+        <span id="nav-name" class="text-sm font-bold tracking-tight text-zinc-950"></span>
       </a>
-      <nav class="hidden items-center gap-6 text-xs sm:text-sm text-zinc-200 md:flex">
-        <a href="#cv" class="hover:text-fuchsia-200 transition">☎️ Kontak</a>
-        <a href="#organisasi" class="hover:text-fuchsia-200 transition">👥 Organisasi</a>
-        <a href="#magang" class="hover:text-fuchsia-200 transition">💼 Magang</a>
-        <a href="#prestasi" class="hover:text-fuchsia-200 transition">🏆 Prestasi</a>
-        <a href="#pendidikan" class="hover:text-fuchsia-200 transition">🎓 Pendidikan</a>
-        <a href="#galeri" class="hover:text-fuchsia-200 transition">🖼️ Galeri</a>
+      <nav class="hidden items-center gap-5 text-xs font-semibold text-zinc-800 md:flex">
+        <a href="#cv" class="hover:text-blue-700 transition">Kontak</a>
+        <a href="#organisasi" class="hover:text-blue-700 transition">Organisasi</a>
+        <a href="#magang" class="hover:text-blue-700 transition">Magang</a>
+        <a href="#prestasi" class="hover:text-blue-700 transition">Prestasi</a>
+        <a href="#pendidikan" class="hover:text-blue-700 transition">Pendidikan</a>
+        <a href="#galeri" class="hover:text-blue-700 transition">Galeri</a>
       </nav>
-      <a id="nav-status" href="#contact" class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-white hover:bg-white/15 transition">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+      <a id="nav-status" href="#contact" class="bh-btn inline-flex items-center gap-2 bg-yellow-400 px-3.5 py-1.5 text-xs font-bold text-zinc-950">
+        <span class="h-2 w-2 bg-red-600"></span>
         <span>Let's Connect</span>
       </a>
     </div>
@@ -213,41 +159,41 @@
     <!-- Hero Section -->
     <section class="grid grid-cols-12 items-center gap-3 py-8 sm:gap-8 sm:py-12">
       <div class="col-span-7 min-w-0 lg:col-span-8">
-        <div class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-fuchsia-300/35 bg-fuchsia-500/15 px-2.5 py-1 text-[10px] text-fuchsia-100 shadow-[0_0_18px_rgba(168,85,247,0.28)] sm:gap-2 sm:px-3.5 sm:text-xs">
-          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 animate-ping"></span>
+        <div class="bh-box-sm inline-flex max-w-full items-center gap-2 bg-blue-700 px-3 py-1 text-[10px] font-bold text-white sm:text-xs">
+          <span class="h-2 w-2 rounded-full bg-yellow-400"></span>
           <span id="hero-badge" class="truncate"></span>
         </div>
 
-        <h1 id="hero-headline" class="mt-3 text-lg font-semibold leading-tight tracking-tight text-white sm:mt-4 sm:text-4xl sm:leading-[1.12] lg:text-5xl drop-shadow-[0_0_24px_rgba(192,132,252,0.26)]"></h1>
-        <p id="hero-subheadline" class="mt-2.5 max-w-xl text-[11px] leading-relaxed text-purple-100/85 sm:mt-4 sm:text-base"></p>
+        <h1 id="hero-headline" class="mt-4 text-lg font-extrabold leading-tight tracking-tight text-zinc-950 sm:text-4xl sm:leading-[1.08] lg:text-5xl"></h1>
+        <p id="hero-subheadline" class="mt-3 max-w-xl border-l-4 border-red-600 pl-3 text-[11px] font-medium leading-relaxed text-zinc-700 sm:text-base"></p>
 
-        <div class="mt-4 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
-          <a href="#cv" class="neon-btn-glow inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[11px] font-semibold text-zinc-950 hover:bg-fuchsia-100 transition sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm">
-            <span>📄 Curiculum Vitae</span>
-            <svg class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 5v14" />
-              <path d="m18 13-6 6-6-6" />
-            </svg>
+        <div class="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
+          <a href="#cv" class="bh-btn inline-flex items-center gap-1.5 bg-zinc-950 px-4 py-2 text-[11px] font-bold text-white sm:px-5 sm:py-2.5 sm:text-sm">
+            <span>Curriculum Vitae</span>
+            <span class="inline-block h-2 w-2 rounded-full bg-yellow-400"></span>
           </a>
-          <a href="portofolio.html" class="neon-btn-glow inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[11px] font-semibold text-zinc-950 hover:bg-fuchsia-100 transition sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm">
-            <span>💼 Portofolio</span>
-            <svg class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7" />
-              <path d="M8 7h9v9" />
-            </svg>
+          <a href="portofolio.html" class="bh-btn inline-flex items-center gap-1.5 bg-yellow-400 px-4 py-2 text-[11px] font-bold text-zinc-950 sm:px-5 sm:py-2.5 sm:text-sm">
+            <span>Portofolio</span>
+            <span class="inline-block h-2 w-2 bg-blue-700"></span>
           </a>
         </div>
       </div>
 
-      <!-- Photo Card -->
+      <!-- Photo Card Bauhaus -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
-        <div class="relative aspect-[3/4] w-full overflow-visible bg-transparent">
+        <div class="bh-box relative aspect-[3/4] w-full overflow-visible bg-blue-700">
+          <!-- Aksen Geometris Bauhaus di Sudut Atas -->
+          <div class="pointer-events-none absolute -top-2.5 -right-2.5 z-20 flex items-center gap-1.5" aria-hidden="true">
+            <span class="h-4 w-4 rounded-full border-2 border-zinc-950 bg-yellow-400"></span>
+            <span class="h-4 w-4 border-2 border-zinc-950 bg-red-600"></span>
+          </div>
+
           <div class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%]" aria-hidden="true">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="block h-full w-full">
               <polygon points="0,24 100,0 100,100 0,100" fill="#ffffff" />
             </svg>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow: visible;" class="pointer-events-none absolute inset-0 z-30 block h-full w-full drop-shadow-[0_0_12px_rgba(192,132,252,0.85)]">
-              <polygon points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2" fill="none" stroke="#c084fc" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow: visible;" class="pointer-events-none absolute inset-0 z-30 block h-full w-full">
+              <polygon points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2" fill="none" stroke="#111111" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
             </svg>
           </div>
 
@@ -255,22 +201,22 @@
             id="profile-photo"
             src="profile.png"
             alt="Foto Profil Adi Hamid"
-            class="relative z-10 h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
+            class="relative z-10 h-full w-full object-contain object-bottom"
             onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
           />
 
-          <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-700/50 via-violet-950 to-black p-3 text-center sm:p-5">
-            <div id="fallback-initials" class="flex h-10 w-10 items-center justify-center rounded-xl border border-fuchsia-300/50 bg-fuchsia-500/30 text-sm font-semibold text-white sm:h-14 sm:w-14 sm:rounded-2xl sm:text-lg"></div>
-            <p class="mt-2 text-[10px] text-purple-200/80 sm:text-[11px]">Letakkan <code class="text-fuchsia-200">profile.png</code> di folder yang sama</p>
+          <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center bg-blue-800 p-3 text-center text-white sm:p-5">
+            <div id="fallback-initials" class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-zinc-950 bg-yellow-400 text-sm font-extrabold text-zinc-950"></div>
+            <p class="mt-2 text-[10px]">Letakkan <code class="font-bold">profile.png</code> di folder yang sama</p>
           </div>
         </div>
 
-        <!-- Teks profil di dalam kartu (HP & Laptop selaras) -->
+        <!-- Teks profil di dalam kartu -->
         <div class="profile-text-layer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[28%] items-end justify-start px-2 pb-2 sm:px-4 sm:pb-3.5">
           <div class="profile-text-box w-[75%] min-w-0 text-left leading-tight text-zinc-950 sm:w-[52%]">
-            <div id="card-name" class="truncate text-[10px] font-bold tracking-tight sm:text-base"></div>
-            <div id="card-role" class="truncate text-[7.5px] font-medium text-zinc-700 sm:text-[10px]"></div>
-            <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate rounded-full bg-fuchsia-500/15 px-1.5 py-[1px] font-mono text-[7.5px] font-semibold text-fuchsia-950 ring-1 ring-fuchsia-400/40 sm:mt-1 sm:py-0.5 sm:text-[10px]"></div>
+            <div id="card-name" class="truncate text-[10px] font-extrabold tracking-tight sm:text-base"></div>
+            <div id="card-role" class="truncate text-[7.5px] font-semibold text-zinc-700 sm:text-[10px]"></div>
+            <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate border border-zinc-950 bg-yellow-400 px-1.5 py-[1px] font-mono text-[7.5px] font-bold text-zinc-950 sm:mt-1 sm:text-[10px]"></div>
           </div>
         </div>
       </div>
@@ -278,47 +224,45 @@
 
     <!-- KONTAK -->
     <section id="cv" class="py-8">
-      <div class="mb-3 flex items-center gap-2.5 px-1">
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-fuchsia-300/35 bg-fuchsia-500/20 text-lg shadow-[0_0_16px_rgba(192,132,252,0.3)]">📄</span>
-        <p class="text-lg font-semibold uppercase tracking-[0.2em] text-fuchsia-200 sm:text-xl">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center border-2 border-zinc-950 bg-red-600 font-mono text-xs font-bold text-white">01</span>
+        <p class="text-lg font-extrabold uppercase tracking-[0.18em] text-zinc-950 sm:text-xl">
           CURRICULUM VITAE
         </p>
       </div>
 
-      <div class="rounded-3xl border border-fuchsia-300/30 bg-zinc-950/60 p-6 sm:p-7 backdrop-blur-xl shadow-[0_0_36px_rgba(124,58,237,0.22)]">
-        <div class="flex flex-col justify-between gap-2 border-b border-fuchsia-300/15 pb-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 class="text-xl font-semibold text-white sm:text-2xl">Kontak</h2>
-          </div>
-          <span class="text-xs text-purple-200/75"></span>
+      <div class="bh-box p-6 sm:p-7">
+        <div class="flex flex-col justify-between gap-2 border-b-2 border-zinc-950 pb-4 sm:flex-row sm:items-end">
+          <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Kontak</h2>
+          <span class="font-mono text-xs font-bold uppercase text-blue-700">Profil Resmi</span>
         </div>
 
         <div class="mt-5 grid gap-4 sm:grid-cols-3">
-          <div class="rounded-2xl border border-fuchsia-300/25 bg-zinc-950/75 p-4 hover:border-fuchsia-300/60 transition">
-            <div class="flex items-center gap-2.5">
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-fuchsia-500/20 border border-fuchsia-300/30 text-base">☎️</span>
-              <span class="font-mono text-xs uppercase tracking-wider text-fuchsia-300">TELEPON/WA</span>
+          <div class="bh-box-sm p-4">
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 rounded-full bg-red-600"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-700">Telepon / WA</span>
             </div>
-            <p id="cv-phone" class="mt-2.5 text-sm font-semibold text-white break-all"></p>
+            <p id="cv-phone" class="mt-2.5 text-sm font-bold text-zinc-950 break-all"></p>
           </div>
 
-          <button id="copy-cv-email" type="button" class="text-left rounded-2xl border border-fuchsia-300/25 bg-zinc-950/75 p-4 hover:border-fuchsia-300/60 transition">
+          <button id="copy-cv-email" type="button" class="bh-box-sm text-left p-4 hover:bg-yellow-50 transition">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20 border border-violet-300/30 text-base">✉️</span>
-                <span class="font-mono text-xs uppercase tracking-wider text-fuchsia-300">EMAIL</span>
+              <div class="flex items-center gap-2">
+                <span class="h-3 w-3 bg-blue-700"></span>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-700">Email</span>
               </div>
-              <span id="cv-email-badge" class="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-purple-200">Salin</span>
+              <span id="cv-email-badge" class="border border-zinc-950 bg-yellow-400 px-2 py-0.5 font-mono text-[10px] font-bold text-zinc-950">Salin</span>
             </div>
-            <p id="cv-email" class="mt-2.5 text-sm font-semibold text-white break-all"></p>
+            <p id="cv-email" class="mt-2.5 text-sm font-bold text-zinc-950 break-all"></p>
           </button>
 
-          <div class="rounded-2xl border border-fuchsia-300/25 bg-zinc-950/75 p-4 hover:border-fuchsia-300/60 transition">
-            <div class="flex items-center gap-2.5">
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-300/30 text-base">📍</span>
-              <span class="font-mono text-xs uppercase tracking-wider text-fuchsia-300">ALAMAT DOMISILI</span>
+          <div class="bh-box-sm p-4">
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 bg-orange-600"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-700">Alamat Domisili</span>
             </div>
-            <p id="cv-address" class="mt-2.5 text-sm font-semibold text-white leading-snug"></p>
+            <p id="cv-address" class="mt-2.5 text-sm font-bold text-zinc-950 leading-snug"></p>
           </div>
         </div>
       </div>
@@ -326,50 +270,47 @@
 
     <!-- Pendidikan -->
     <section id="pendidikan" class="py-8">
-      <h2 class="flex items-center gap-2.5 text-xl font-semibold text-white sm:text-2xl">
-        <span>🎓</span>
-        <span>Pendidikan</span>
-      </h2>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-blue-700 font-mono text-xs font-bold text-white">02</span>
+        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Pendidikan</h2>
+      </div>
       <div id="pendidikan-list" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </section>
 
     <!-- Pengalaman Organisasi -->
     <section id="organisasi" class="py-8">
-      <h2 class="flex items-center gap-2.5 text-xl font-semibold text-white sm:text-2xl">
-        <span>👥</span>
-        <span>Pengalaman Organisasi</span>
-      </h2>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-yellow-400 font-mono text-xs font-bold text-zinc-950">03</span>
+        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Pengalaman Organisasi</h2>
+      </div>
       <div id="organisasi-list" class="mt-4 space-y-3"></div>
     </section>
 
     <!-- Pengalaman Magang -->
     <section id="magang" class="py-8">
-      <h2 class="flex items-center gap-2.5 text-xl font-semibold text-white sm:text-2xl">
-        <span>💼</span>
-        <span>Pengalaman Magang</span>
-      </h2>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-red-600 font-mono text-xs font-bold text-white">04</span>
+        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Pengalaman Magang</h2>
+      </div>
       <div id="magang-list" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </section>
 
     <!-- Prestasi / Penghargaan -->
     <section id="prestasi" class="py-8">
-      <h2 class="flex items-center gap-2.5 text-xl font-semibold text-white sm:text-2xl">
-        <span>🏆</span>
-        <span>Prestasi / Penghargaan</span>
-      </h2>
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-zinc-950 font-mono text-xs font-bold text-yellow-400">05</span>
+        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Prestasi / Penghargaan</h2>
+      </div>
       <div id="prestasi-list" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
     <!-- Photo Gallery -->
     <section id="galeri" class="py-10">
-      <div class="rounded-3xl border border-fuchsia-300/30 bg-zinc-950/60 p-6 sm:p-8 backdrop-blur-xl shadow-[0_0_45px_rgba(168,85,247,0.22)]">
-        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2 class="text-2xl font-semibold text-white sm:text-3xl">Photo Gallery</h2>
-          </div>
-          <span class="text-xs text-purple-200/75"></span>
+      <div class="bh-box p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-2 border-b-2 border-zinc-950 pb-4 sm:flex-row sm:items-end">
+          <h2 class="text-2xl font-extrabold text-zinc-950 sm:text-3xl">Photo Gallery</h2>
+          <span class="font-mono text-xs font-bold uppercase text-zinc-600">Arsip Visual</span>
         </div>
-
         <div class="carousel-viewport mt-6">
           <div id="carousel-track" class="carousel-track"></div>
         </div>
@@ -378,11 +319,11 @@
 
     <!-- Contact Footer -->
     <section id="contact" class="pb-5 pt-4">
-      <div class="rounded-3xl border border-fuchsia-300/35 bg-gradient-to-br from-fuchsia-700/35 via-violet-950/75 to-zinc-950/90 p-7 sm:p-9 backdrop-blur-xl shadow-[0_0_60px_rgba(168,85,247,0.3)]">
+      <div class="bh-box bg-blue-700 p-7 text-white sm:p-9">
         <div class="grid gap-6 md:grid-cols-[1.25fr_0.95fr] md:items-center">
           <div>
-            <h2 class="text-xl font-semibold text-white sm:text-2xl">Address.</h2>
-            <p id="footer-address" class="mt-2 text-sm text-purple-100/85"></p>
+            <h2 class="text-xl font-extrabold sm:text-2xl">Address.</h2>
+            <p id="footer-address" class="mt-2 text-sm font-medium text-blue-50"></p>
             <div class="mt-5 flex flex-wrap items-center gap-3">
               <div id="contact-links" class="flex flex-wrap gap-2"></div>
             </div>
@@ -394,7 +335,7 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Buka lokasi di Google Maps"
-            class="group relative block h-44 w-full overflow-hidden rounded-2xl border border-fuchsia-300/30 bg-zinc-950/70 shadow-lg transition hover:border-fuchsia-300/75 sm:h-48"
+            class="bh-box-sm group relative block h-44 w-full overflow-hidden bg-zinc-950 sm:h-48"
           >
             <img
               id="footer-map-img"
@@ -403,12 +344,12 @@
               class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
-            <div class="hidden h-full w-full flex-col items-center justify-center gap-1 bg-zinc-900/90 p-4 text-center text-xs text-purple-100">
-              <span class="text-2xl">🗺️</span>
-              <span class="font-medium">Buka Google Maps</span>
-              <span class="text-purple-200/70">Upload maps-sukorejo.png di root repo</span>
+            <div class="hidden h-full w-full flex-col items-center justify-center gap-1 bg-zinc-900 p-4 text-center text-xs text-white">
+              <span class="font-mono text-lg font-bold text-yellow-400">MAP</span>
+              <span class="font-bold">Buka Google Maps</span>
+              <span class="text-zinc-400">Upload maps-sukorejo.png di root repo</span>
             </div>
-            <span class="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full border border-white/20 bg-zinc-950/80 px-3 py-1 text-xs text-white backdrop-blur-sm">
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 border-2 border-zinc-950 bg-yellow-400 px-3 py-1 text-xs font-bold text-zinc-950">
               Buka Maps ↗
             </span>
           </a>
@@ -417,37 +358,32 @@
     </section>
 
     <!-- Tombol Unduh CV + Pengunjung Profil -->
-    <div id="cv-download-wrap" class="mt-4 mb-6 flex flex-col items-center gap-2.5">
+    <div id="cv-download-wrap" class="mt-4 mb-8 flex flex-col items-center gap-3">
       <button
         id="btn-open-cv-password"
         type="button"
-        class="group inline-flex items-center gap-3 rounded-2xl border border-white/40 bg-white/10 px-5 py-3 text-base font-semibold text-white shadow-lg transition hover:bg-white/20"
+        class="bh-btn inline-flex items-center gap-3 bg-red-600 px-6 py-3 text-base font-extrabold text-white"
       >
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-white/15 text-white transition group-hover:scale-105 group-hover:bg-white/25" aria-hidden="true">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 5v12" />
-            <path d="m6 12 6 6 6-6" />
-          </svg>
-        </span>
+        <span class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-zinc-950 bg-yellow-400 text-zinc-950" aria-hidden="true">↓</span>
         <span>Unduh CV</span>
       </button>
 
-      <p class="rounded-full border border-white/20 bg-white/5 px-4 py-1 text-xs font-medium text-purple-100/90">
-        Pengunjung Profil = <span id="profile-visitor-count" class="font-bold text-white">—</span> kali dikunjungi
+      <p class="bh-box-sm px-4 py-1.5 text-xs font-bold text-zinc-950">
+        Pengunjung Profil = <span id="profile-visitor-count" class="font-mono text-blue-700">—</span> kali dikunjungi
       </p>
     </div>
   </main>
 
   <!-- Modal Verifikasi Password -->
-  <div id="cv-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-sm rounded-2xl border border-purple-400/30 bg-zinc-950 p-5 text-white shadow-2xl">
-      <h3 class="text-base font-bold">Masukkan Password CV</h3>
-      <p class="mt-1 text-xs text-zinc-400">Diperlukan password untuk mengunduh CV dalam bentuk foto.</p>
-      <input id="cv-password-input" type="password" placeholder="Password..." class="mt-3 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-fuchsia-400" />
-      <p id="cv-password-error" class="mt-1.5 hidden text-xs text-rose-400">Password salah. Coba lagi.</p>
+  <div id="cv-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="bh-box w-full max-w-sm p-5 text-zinc-950">
+      <h3 class="text-base font-extrabold">Masukkan Password CV</h3>
+      <p class="mt-1 text-xs text-zinc-600">Diperlukan password untuk mengunduh CV dalam bentuk foto.</p>
+      <input id="cv-password-input" type="password" placeholder="Password..." class="mt-3 w-full border-2 border-zinc-950 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:bg-yellow-50" />
+      <p id="cv-password-error" class="mt-1.5 hidden text-xs font-bold text-red-600">Password salah. Coba lagi.</p>
       <div class="mt-4 flex justify-end gap-2">
-        <button id="btn-cancel-cv-password" type="button" class="rounded-xl border border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Batal</button>
-        <button id="btn-confirm-cv-download" type="button" class="rounded-xl bg-fuchsia-600 px-4 py-2 text-xs font-semibold text-white hover:bg-fuchsia-500">Verifikasi &amp; Unduh</button>
+        <button id="btn-cancel-cv-password" type="button" class="bh-btn bg-white px-3.5 py-2 text-xs font-bold text-zinc-950">Batal</button>
+        <button id="btn-confirm-cv-download" type="button" class="bh-btn bg-blue-700 px-4 py-2 text-xs font-bold text-white">Verifikasi &amp; Unduh</button>
       </div>
     </div>
   </div>
@@ -525,7 +461,6 @@
 
       const alreadyCounted = localStorage.getItem(deviceSeenKey) === "1";
 
-      // Coba beberapa endpoint publik (up/hit saat device baru, get saat sudah pernah)
       const urls = alreadyCounted
         ? [
             `https://api.counterapi.dev/v1/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`,
@@ -588,7 +523,7 @@
       initials: "AH",
       name: "Adi Hamid",
       role: "Mahasiswa & Educator",
-      originShort: "📍 Kendal",
+      originShort: "Kendal",
       badge: "Available for new ventures & collaborations",
       headline: "Growing Through Knowledge, Creating Impact Trough Education",
       subheadline: "Bergerak dengan ilmu pengetahuan, berlandaskan nilai-nilai keislaman",
@@ -638,8 +573,8 @@
       ],
       fullAddress: "Kecamatan Sukorejo Kabupaten Kendal, Jawa Tengah 51363",
       links: [
-        { label: "🅾 Instagram: sippp.its", url: "https://www.instagram.com/sippp.its" },
-        { label: "ⓕ Facebook: Ady Hamid", url: "https://facebook.com/AdyHamid798" }
+        { label: "Instagram: sippp.its", url: "https://www.instagram.com/sippp.its" },
+        { label: "Facebook: Ady Hamid", url: "https://facebook.com/AdyHamid798" }
       ]
     };
   </script>
@@ -670,7 +605,7 @@
       setText("cv-phone", p.phone);
       setText("cv-email", p.email);
       setText("cv-address", p.address);
-      setText("footer-address", `📍 ${p.fullAddress}`);
+      setText("footer-address", `Alamat: ${p.fullAddress}`);
 
       function updateLiveClock() {
         const now = new Date();
@@ -694,9 +629,9 @@
         const leadHtml = lead.length ? `
           <div class="grid gap-3 sm:grid-cols-2">
             ${lead.map(i => `
-              <div class="rounded-2xl border border-fuchsia-300/45 bg-gradient-to-r from-fuchsia-600/25 via-violet-950/75 to-zinc-950/90 px-4 py-3.5 shadow-[0_0_24px_rgba(192,132,252,0.18)]">
-                <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-fuchsia-200">Ketua Umum</p>
-                <p class="mt-1 text-sm font-semibold text-white sm:text-base">${i.text}</p>
+              <div class="bh-box-sm bg-yellow-400 px-4 py-3.5 text-zinc-950">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-800">Ketua Umum</p>
+                <p class="mt-1 text-sm font-extrabold sm:text-base">${i.text}</p>
               </div>
             `).join("")}
           </div>
@@ -704,9 +639,9 @@
         const restHtml = rest.length ? `
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             ${rest.map(i => `
-              <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/40 transition">
-                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400"></span>
-                <p class="text-sm font-medium leading-snug text-purple-50">${i.text}</p>
+              <div class="bh-box-sm flex items-start gap-3 px-4 py-3">
+                <span class="mt-1.5 h-2.5 w-2.5 shrink-0 bg-blue-700"></span>
+                <p class="text-sm font-semibold leading-snug text-zinc-900">${i.text}</p>
               </div>
             `).join("")}
           </div>
@@ -718,9 +653,9 @@
         const target = document.getElementById(targetId);
         if (!target) return;
         target.innerHTML = items.map(text => `
-          <div class="flex items-start gap-3 rounded-2xl border border-fuchsia-300/20 bg-zinc-950/60 px-4 py-3 backdrop-blur-md hover:border-fuchsia-300/45 transition">
-            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9]"></span>
-            <p class="text-sm font-medium leading-snug text-purple-50">${text}</p>
+          <div class="bh-box-sm flex items-start gap-3 px-4 py-3">
+            <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-red-600"></span>
+            <p class="text-sm font-semibold leading-snug text-zinc-900">${text}</p>
           </div>
         `).join("");
       }
@@ -739,16 +674,16 @@
         track.innerHTML = doubledGallery.map(item => {
           const hasSrc = Boolean(item.src && item.src.trim());
           return `
-            <figure class="relative h-56 w-72 shrink-0 overflow-hidden rounded-2xl border border-dashed border-fuchsia-300/35 bg-zinc-950/75 sm:h-64 sm:w-80">
+            <figure class="bh-box-sm relative h-56 w-72 shrink-0 overflow-hidden sm:h-64 sm:w-80">
               ${hasSrc
                 ? `<img src="${item.src}" alt="${item.caption}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
                 : ""
               }
-              <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-gradient-to-br from-fuchsia-950/40 via-zinc-950 to-black p-4 text-center">
-                <span class="text-2xl opacity-65">🖼️</span>
-                <p class="mt-2 font-mono text-xs text-fuchsia-200/75">on going</p>
+              <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-zinc-100 p-4 text-center">
+                <span class="h-6 w-6 rounded-full border-2 border-zinc-950 bg-yellow-400"></span>
+                <p class="mt-2 font-mono text-xs font-bold text-zinc-700">on going</p>
               </div>
-              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 py-3 text-xs font-medium text-white">
+              <figcaption class="absolute inset-x-0 bottom-0 border-t-2 border-zinc-950 bg-white px-4 py-2.5 text-xs font-bold text-zinc-950">
                 ${item.caption}
               </figcaption>
             </figure>
@@ -759,12 +694,9 @@
       const contactLinks = document.getElementById("contact-links");
       if (contactLinks) {
         contactLinks.innerHTML = p.links.map(l => `
-          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/30 bg-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/15 transition">
+          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="bh-btn inline-flex items-center gap-1.5 bg-white px-4 py-2 text-sm font-bold text-zinc-950">
             <span>${l.label}</span>
-            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7" />
-              <path d="M8 7h9v9" />
-            </svg>
+            <span>↗</span>
           </a>
         `).join("");
       }
@@ -779,97 +711,6 @@
           }
         } catch (_) {}
       });
-
-      const canvas = document.getElementById("neon-canvas");
-      const ctx = canvas?.getContext("2d");
-      let w, h, streaks, sparks, t = 0;
-
-      function resizeCanvas() {
-        if (!canvas || !ctx) return;
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-        streaks = Array.from({ length: 7 }, (_, i) => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          len: 220 + Math.random() * 280,
-          speed: 1.4 + Math.random() * 2.1,
-          angle: -0.46,
-          alpha: 0.25 + Math.random() * 0.45,
-          hue: i % 2 === 0 ? "216, 180, 254" : "129, 140, 248"
-        }));
-        sparks = Array.from({ length: 26 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: 1.2 + Math.random() * 2.6,
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: -0.3 - Math.random() * 0.85,
-          phase: Math.random() * Math.PI * 2
-        }));
-      }
-
-      function drawNeon() {
-        if (!canvas || !ctx) return;
-        t += 0.02;
-        ctx.clearRect(0, 0, w, h);
-
-        for (let g = 0; g < 2; g++) {
-          ctx.beginPath();
-          for (let x = 0; x <= w; x += 28) {
-            const y = h * (0.28 + g * 0.36) + Math.sin(x * 0.004 + t * (1.2 + g * 0.4)) * 55;
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = g === 0 ? "rgba(192, 132, 252, 0.22)" : "rgba(129, 140, 248, 0.16)";
-          ctx.lineWidth = 3;
-          ctx.shadowColor = "rgba(168, 85, 247, 0.85)";
-          ctx.shadowBlur = 22;
-          ctx.stroke();
-        }
-
-        ctx.shadowColor = "rgba(216, 180, 254, 0.95)";
-        ctx.shadowBlur = 18;
-        for (const s of streaks) {
-          s.x += Math.cos(s.angle) * s.speed * 2.4;
-          s.y += Math.sin(s.angle) * s.speed * 2.4;
-          if (s.x > w + 260 || s.y < -220) {
-            s.x = -180 + Math.random() * (w * 0.6);
-            s.y = h * 0.2 + Math.random() * (h * 0.9);
-          }
-          const x2 = s.x - Math.cos(s.angle) * s.len;
-          const y2 = s.y - Math.sin(s.angle) * s.len;
-          const grad = ctx.createLinearGradient(s.x, s.y, x2, y2);
-          grad.addColorStop(0, `rgba(${s.hue}, 0)`);
-          grad.addColorStop(0.5, `rgba(${s.hue}, ${s.alpha})`);
-          grad.addColorStop(1, `rgba(${s.hue}, 0)`);
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(x2, y2);
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-
-        for (const sp of sparks) {
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-          if (sp.y < -20) { sp.y = h + 20; sp.x = Math.random() * w; }
-          if (sp.x < -20) sp.x = w + 20;
-          if (sp.x > w + 20) sp.x = -20;
-          const pulse = 0.35 + 0.65 * Math.sin(t * 2.4 + sp.phase);
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(232, 121, 249, ${pulse})`;
-          ctx.shadowColor = "rgba(217, 70, 239, 1)";
-          ctx.shadowBlur = 14;
-          ctx.fill();
-        }
-
-        requestAnimationFrame(drawNeon);
-      }
-
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-      drawNeon();
     })();
   </script>
 </body>
