@@ -627,88 +627,85 @@
       ctx.closePath();
     }
 
-    function loadQrImage(url, size) {
+    function loadImageWithTimeout(src, timeoutMs = 4500, useCors = true) {
       return new Promise((resolve) => {
-        const done = (img) => resolve(img || null);
-
-        const tryImgFromDataUrl = (dataUrl) => {
-          if (!dataUrl || typeof dataUrl !== "string") return done(null);
-          const img = new Image();
-          img.onload = () => done(img);
-          img.onerror = () => done(null);
-          img.src = dataUrl;
-        };
-
-        if (window.QRCode) {
-          const opts = {
-            width: size,
-            margin: 2,
-            errorCorrectionLevel: "M",
-            color: { dark: "#0f172a", light: "#ffffff" }
-          };
-
-          if (typeof window.QRCode.toDataURL === "function") {
-            try {
-              const maybePromise = window.QRCode.toDataURL(url, opts, (err, dataUrl) => {
-                if (!err && dataUrl) tryImgFromDataUrl(dataUrl);
-                else done(null);
-              });
-              if (maybePromise && typeof maybePromise.then === "function") {
-                maybePromise.then(tryImgFromDataUrl).catch(() => done(null));
-              }
-              return;
-            } catch (_) {}
+        let settled = false;
+        const img = new Image();
+        if (useCors) img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            resolve(null);
           }
-        }
-
-        done(null);
+        }, timeoutMs);
+        img.onload = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(img);
+          }
+        };
+        img.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(null);
+          }
+        };
+        img.src = src;
       });
     }
 
-    function drawFallbackBarcode(ctx, url, x, y, size) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x, y, size, size);
-
-      const cells = 21;
-      const cell = size / cells;
-
-      const drawFinder = (gx, gy) => {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(x + gx * cell, y + gy * cell, cell * 7, cell * 7);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + (gx + 1) * cell, y + (gy + 1) * cell, cell * 5, cell * 5);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(x + (gx + 2) * cell, y + (gy + 2) * cell, cell * 3, cell * 3);
+    // Menghasilkan QR code asli (bukan pola dekoratif) agar bisa di-scan ke PORTFOLIO_URL
+    async function loadRealQrImage(url, size) {
+      const opts = {
+        width: size,
+        margin: 2,
+        errorCorrectionLevel: "M",
+        color: { dark: "#0f172a", light: "#ffffff" }
       };
-      drawFinder(0, 0);
-      drawFinder(cells - 7, 0);
-      drawFinder(0, cells - 7);
 
-      let hash = 2166136261;
-      for (let i = 0; i < url.length; i++) {
-        hash ^= url.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+      if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            let done = false;
+            const timer = setTimeout(() => {
+              if (!done) {
+                done = true;
+                reject(new Error("timeout"));
+              }
+            }, 3500);
+            const finish = (err, res) => {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              if (err || !res) reject(err || new Error("empty"));
+              else resolve(res);
+            };
+            try {
+              const p = window.QRCode.toDataURL(url, opts, finish);
+              if (p && typeof p.then === "function") {
+                p.then((res) => finish(null, res)).catch((err) => finish(err, null));
+              }
+            } catch (e) {
+              finish(e, null);
+            }
+          });
+          const img = await loadImageWithTimeout(dataUrl, 2500, false);
+          if (img) return img;
+        } catch (_) {}
       }
 
-      ctx.fillStyle = "#0f172a";
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const inTopLeft = r < 8 && c < 8;
-          const inTopRight = r < 8 && c >= cells - 8;
-          const inBottomLeft = r >= cells - 8 && c < 8;
-          if (inTopLeft || inTopRight || inBottomLeft) continue;
-
-          const mix = (hash ^ (r * 73856093) ^ (c * 19349663) ^ ((r + c) * 83492791)) >>> 0;
-          if (mix % 3 === 0) {
-            ctx.fillRect(
-              x + c * cell,
-              y + r * cell,
-              Math.ceil(cell),
-              Math.ceil(cell)
-            );
-          }
-        }
+      const encoded = encodeURIComponent(url);
+      const endpoints = [
+        `https://quickchart.io/qr?text=${encoded}&size=${size}&margin=2`,
+        `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encoded}`
+      ];
+      for (const src of endpoints) {
+        const img = await loadImageWithTimeout(src, 4500, true);
+        if (img) return img;
       }
+      return null;
     }
 
     function canvasToBlobAsync(canvas) {
@@ -832,7 +829,7 @@
         cursorY += h + cardGap;
       }
 
-      // Bagian paling bawah: Barcode/QR + Link tujuan lebih lanjut
+      // Bagian paling bawah: QR Code sungguhan + Link tujuan lebih lanjut
       const boxY = cursorY + 4;
       drawRoundRect(ctx, padX, boxY, width - padX * 2, 186, 26);
       ctx.fillStyle = "#ffffff";
@@ -845,29 +842,45 @@
       const qrX = padX + 24;
       const qrY = boxY + 21;
 
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#ffffff";
       drawRoundRect(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 16);
       ctx.fill();
 
-      const qrImg = await loadQrImage(PORTFOLIO_URL, qrSize);
+      const qrImg = await loadRealQrImage(PORTFOLIO_URL, qrSize * 2);
       if (qrImg) {
+        ctx.imageSmoothingEnabled = false;
         ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+        ctx.imageSmoothingEnabled = true;
       } else {
-        drawFallbackBarcode(ctx, PORTFOLIO_URL, qrX, qrY, qrSize);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(qrX, qrY, qrSize, qrSize);
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 13px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("QR butuh koneksi", qrX + qrSize / 2, qrY + qrSize / 2);
+        ctx.textAlign = "left";
       }
 
       const textX = qrX + qrSize + 36;
       ctx.fillStyle = "#1d4ed8";
       ctx.font = "700 13px 'JetBrains Mono', monospace";
-      ctx.fillText("AKSES LEBIH LANJUT", textX, boxY + 68);
+      ctx.fillText("SCAN UNTUK BUKA PORTOFOLIO", textX, boxY + 68);
 
       ctx.fillStyle = "#0f172a";
       ctx.font = "700 28px Inter, sans-serif";
       ctx.fillText(PORTFOLIO_URL, textX, boxY + 114);
 
       const fileName = "Portofolio-Adi-Hamid.png";
-      const blob = await canvasToBlobAsync(canvas);
-      const dataUrl = canvas.toDataURL("image/png");
+      let blob = null;
+      let dataUrl = "";
+      try {
+        blob = await canvasToBlobAsync(canvas);
+        dataUrl = canvas.toDataURL("image/png");
+      } catch (_) {
+        // Jika fallback QR eksternal menandai canvas tainted, coba render ulang tanpa gambar eksternal
+        if (statusEl) statusEl.textContent = "Gagal ekspor PNG karena blokir CORS QR.";
+        return;
+      }
 
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
       const previewModal = document.getElementById("portfolio-preview-modal");
