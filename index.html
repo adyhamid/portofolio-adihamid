@@ -10,55 +10,94 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bh-bg: #f4f1ea;
-      --bh-surface: #ffffff;
-      --bh-ink: #111111;
-      --bh-muted: #4a4a52;
-      --bh-blue: #1d4ed8;
-      --bh-yellow: #facc15;
-      --bh-red: #dc2626;
-      --bh-orange: #ea580c;
+      --ag-bg: #f4f6fb;
+      --ag-surface: rgba(255, 255, 255, 0.88);
+      --ag-ink: #0f172a;
+      --ag-muted: #475569;
+      --ag-accent: #1d4ed8;
+      --ag-border: rgba(15, 23, 42, 0.12);
     }
 
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--bh-bg);
-      color: var(--bh-ink);
+      background-color: var(--ag-bg);
+      color: var(--ag-ink);
       overflow-x: hidden;
-      background-image:
-        linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
-      background-size: 32px 32px;
     }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-    .bh-box {
-      background: var(--bh-surface);
-      border: 2px solid var(--bh-ink);
-      box-shadow: 5px 5px 0 var(--bh-ink);
+    /* Aurora Gradient Formal (Lembut, Rendah Kontras, Anti-AI-Slop) */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 520px at 12% 8%, rgba(37, 99, 235, 0.16), transparent 65%),
+        radial-gradient(760px 500px at 88% 18%, rgba(14, 165, 233, 0.14), transparent 62%),
+        radial-gradient(840px 540px at 52% 92%, rgba(129, 140, 248, 0.15), transparent 65%);
     }
-    .bh-box-sm {
-      background: var(--bh-surface);
-      border: 2px solid var(--bh-ink);
-      box-shadow: 3px 3px 0 var(--bh-ink);
+    .aurora-ribbon {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.55;
+      will-change: transform;
     }
-    .bh-btn {
-      border: 2px solid var(--bh-ink);
-      box-shadow: 4px 4px 0 var(--bh-ink);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    .aurora-ribbon-a {
+      width: 680px;
+      height: 300px;
+      top: -80px;
+      left: -120px;
+      background: linear-gradient(90deg, rgba(29, 78, 216, 0.24), rgba(56, 189, 248, 0.2), rgba(165, 180, 252, 0.18));
+      animation: auroraDriftA 18s ease-in-out infinite alternate;
     }
-    .bh-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--bh-ink);
+    .aurora-ribbon-b {
+      width: 620px;
+      height: 280px;
+      bottom: -90px;
+      right: -110px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.18), rgba(45, 212, 191, 0.16), rgba(59, 130, 246, 0.2));
+      animation: auroraDriftB 22s ease-in-out infinite alternate;
     }
-    .bh-btn:active {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0 var(--bh-ink);
+    @keyframes auroraDriftA {
+      0%   { transform: translate3d(0, 0, 0) rotate(-4deg); }
+      100% { transform: translate3d(90px, 42px, 0) rotate(5deg); }
+    }
+    @keyframes auroraDriftB {
+      0%   { transform: translate3d(0, 0, 0) rotate(4deg); }
+      100% { transform: translate3d(-85px, -38px, 0) rotate(-5deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-ribbon { animation: none !important; }
+    }
+
+    .ag-card {
+      background: var(--ag-surface);
+      border: 1px solid var(--ag-border);
+      box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(12px);
+    }
+    .ag-card-sm {
+      background: var(--ag-surface);
+      border: 1px solid var(--ag-border);
+      box-shadow: 0 4px 16px -10px rgba(15, 23, 42, 0.2);
+    }
+    .ag-btn {
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .ag-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.42);
     }
 
     /* Carousel Slide Ke Kiri */
     .carousel-viewport {
       overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
     }
     .carousel-track {
       display: flex;
@@ -99,48 +138,54 @@
       #card-name {
         font-size: clamp(6.5px, 1.9vw, 9px) !important;
         line-height: 1.1 !important;
-        color: #111111 !important;
+        color: #0f172a !important;
       }
       #card-role {
         font-size: clamp(5px, 1.4vw, 7px) !important;
         line-height: 1.15 !important;
-        color: #3f3f46 !important;
+        color: #475569 !important;
       }
       #card-origin {
-        background: var(--bh-yellow) !important;
-        color: #111111 !important;
-        border: 1px solid #111111 !important;
+        background: rgba(29, 78, 216, 0.1) !important;
+        color: #1e3a8a !important;
+        border: 1px solid rgba(29, 78, 216, 0.25) !important;
         font-size: clamp(5px, 1.4vw, 7px) !important;
         padding: 1px 4px !important;
       }
     }
   </style>
 </head>
-<body class="relative antialiased selection:bg-yellow-300 selection:text-zinc-950">
+<body class="relative antialiased selection:bg-blue-200 selection:text-slate-900">
+
+  <!-- Aurora Gradient Background -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-ribbon aurora-ribbon-a"></div>
+    <div class="aurora-ribbon aurora-ribbon-b"></div>
+  </div>
 
   <!-- Top Live Clock Bar -->
-  <div class="border-b-2 border-zinc-950 bg-zinc-950 text-white">
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
+  <div class="border-b border-slate-900/10 bg-white/75 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-slate-700">
       <div class="flex items-center gap-2">
-        <span class="inline-block h-2.5 w-2.5 rounded-full bg-yellow-400"></span>
-        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-yellow-300">Live Clock</span>
-        <span id="live-date" class="text-zinc-200"></span>
+        <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-700">Live Clock</span>
+        <span id="live-date"></span>
       </div>
-      <div class="flex items-center gap-2 font-mono text-xs font-bold">
+      <div class="flex items-center gap-2 font-mono text-xs font-semibold text-slate-900">
         <span id="live-clock" class="tabular-nums tracking-wider"></span>
-        <span class="bg-blue-600 px-1.5 py-0.5 text-[10px] text-white">WIB</span>
+        <span class="rounded bg-blue-700/10 px-1.5 py-0.5 text-[10px] text-blue-800">WIB</span>
       </div>
     </div>
   </div>
 
-  <!-- Navbar Bauhaus -->
+  <!-- Navbar -->
   <header class="sticky top-3 z-40 px-4 pt-2.5">
-    <div class="bh-box mx-auto flex max-w-5xl items-center justify-between px-3 py-2">
+    <div class="ag-card mx-auto flex max-w-5xl items-center justify-between rounded-full px-3 py-2">
       <a href="#" class="flex items-center gap-2.5 pl-1 pr-2">
-        <span id="nav-initials" class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-zinc-950 bg-red-600 text-xs font-extrabold text-white"></span>
-        <span id="nav-name" class="text-sm font-bold tracking-tight text-zinc-950"></span>
+        <span id="nav-initials" class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-xs font-semibold text-white"></span>
+        <span id="nav-name" class="text-sm font-semibold tracking-tight text-slate-900"></span>
       </a>
-      <nav class="hidden items-center gap-5 text-xs font-semibold text-zinc-800 md:flex">
+      <nav class="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex sm:text-sm">
         <a href="#cv" class="hover:text-blue-700 transition">Kontak</a>
         <a href="#organisasi" class="hover:text-blue-700 transition">Organisasi</a>
         <a href="#magang" class="hover:text-blue-700 transition">Magang</a>
@@ -148,8 +193,8 @@
         <a href="#pendidikan" class="hover:text-blue-700 transition">Pendidikan</a>
         <a href="#galeri" class="hover:text-blue-700 transition">Galeri</a>
       </nav>
-      <a id="nav-status" href="#contact" class="bh-btn inline-flex items-center gap-2 bg-yellow-400 px-3.5 py-1.5 text-xs font-bold text-zinc-950">
-        <span class="h-2 w-2 bg-red-600"></span>
+      <a id="nav-status" href="#contact" class="ag-btn inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
         <span>Let's Connect</span>
       </a>
     </div>
@@ -159,41 +204,35 @@
     <!-- Hero Section -->
     <section class="grid grid-cols-12 items-center gap-3 py-8 sm:gap-8 sm:py-12">
       <div class="col-span-7 min-w-0 lg:col-span-8">
-        <div class="bh-box-sm inline-flex max-w-full items-center gap-2 bg-blue-700 px-3 py-1 text-[10px] font-bold text-white sm:text-xs">
-          <span class="h-2 w-2 rounded-full bg-yellow-400"></span>
+        <div class="ag-card-sm inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1 text-[10px] font-medium text-blue-900 sm:text-xs">
+          <span class="h-1.5 w-1.5 rounded-full bg-blue-700"></span>
           <span id="hero-badge" class="truncate"></span>
         </div>
 
-        <h1 id="hero-headline" class="mt-4 text-lg font-extrabold leading-tight tracking-tight text-zinc-950 sm:text-4xl sm:leading-[1.08] lg:text-5xl"></h1>
-        <p id="hero-subheadline" class="mt-3 max-w-xl border-l-4 border-red-600 pl-3 text-[11px] font-medium leading-relaxed text-zinc-700 sm:text-base"></p>
+        <h1 id="hero-headline" class="mt-4 text-lg font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl sm:leading-[1.12] lg:text-5xl"></h1>
+        <p id="hero-subheadline" class="mt-3 max-w-xl border-l-2 border-blue-700 pl-3 text-[11px] leading-relaxed text-slate-600 sm:text-base"></p>
 
         <div class="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
-          <a href="#cv" class="bh-btn inline-flex items-center gap-1.5 bg-zinc-950 px-4 py-2 text-[11px] font-bold text-white sm:px-5 sm:py-2.5 sm:text-sm">
+          <a href="#cv" class="ag-btn inline-flex items-center gap-1.5 rounded-full bg-blue-700 px-4 py-2 text-[11px] font-semibold text-white hover:bg-blue-800 sm:px-5 sm:py-2.5 sm:text-sm">
             <span>Curriculum Vitae</span>
-            <span class="inline-block h-2 w-2 rounded-full bg-yellow-400"></span>
+            <span aria-hidden="true">↓</span>
           </a>
-          <a href="portofolio.html" class="bh-btn inline-flex items-center gap-1.5 bg-yellow-400 px-4 py-2 text-[11px] font-bold text-zinc-950 sm:px-5 sm:py-2.5 sm:text-sm">
+          <a href="portofolio.html" class="ag-btn inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-slate-900 hover:bg-slate-50 sm:px-5 sm:py-2.5 sm:text-sm">
             <span>Portofolio</span>
-            <span class="inline-block h-2 w-2 bg-blue-700"></span>
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
 
-      <!-- Photo Card Bauhaus -->
+      <!-- Photo Card -->
       <div class="relative col-span-5 w-full max-w-[330px] justify-self-end lg:col-span-4">
-        <div class="bh-box relative aspect-[3/4] w-full overflow-visible bg-blue-700">
-          <!-- Aksen Geometris Bauhaus di Sudut Atas -->
-          <div class="pointer-events-none absolute -top-2.5 -right-2.5 z-20 flex items-center gap-1.5" aria-hidden="true">
-            <span class="h-4 w-4 rounded-full border-2 border-zinc-950 bg-yellow-400"></span>
-            <span class="h-4 w-4 border-2 border-zinc-950 bg-red-600"></span>
-          </div>
-
+        <div class="ag-card relative aspect-[3/4] w-full overflow-visible rounded-2xl bg-gradient-to-b from-blue-50/70 to-white/90">
           <div class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%]" aria-hidden="true">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="block h-full w-full">
               <polygon points="0,24 100,0 100,100 0,100" fill="#ffffff" />
             </svg>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow: visible;" class="pointer-events-none absolute inset-0 z-30 block h-full w-full">
-              <polygon points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2" fill="none" stroke="#111111" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              <polygon points="0.8,24.6 99.2,1.2 99.2,99.2 0.8,99.2" fill="none" stroke="#93c5fd" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
             </svg>
           </div>
 
@@ -205,18 +244,17 @@
             onerror="this.style.display='none'; document.getElementById('photo-fallback').classList.remove('hidden');"
           />
 
-          <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center bg-blue-800 p-3 text-center text-white sm:p-5">
-            <div id="fallback-initials" class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-zinc-950 bg-yellow-400 text-sm font-extrabold text-zinc-950"></div>
-            <p class="mt-2 text-[10px]">Letakkan <code class="font-bold">profile.png</code> di folder yang sama</p>
+          <div id="photo-fallback" class="hidden flex h-full w-full flex-col items-center justify-center rounded-2xl bg-slate-100 p-3 text-center text-slate-700 sm:p-5">
+            <div id="fallback-initials" class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white"></div>
+            <p class="mt-2 text-[10px]">Letakkan <code class="font-semibold">profile.png</code> di folder yang sama</p>
           </div>
         </div>
 
-        <!-- Teks profil di dalam kartu -->
         <div class="profile-text-layer pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[28%] items-end justify-start px-2 pb-2 sm:px-4 sm:pb-3.5">
-          <div class="profile-text-box w-[75%] min-w-0 text-left leading-tight text-zinc-950 sm:w-[52%]">
-            <div id="card-name" class="truncate text-[10px] font-extrabold tracking-tight sm:text-base"></div>
-            <div id="card-role" class="truncate text-[7.5px] font-semibold text-zinc-700 sm:text-[10px]"></div>
-            <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate border border-zinc-950 bg-yellow-400 px-1.5 py-[1px] font-mono text-[7.5px] font-bold text-zinc-950 sm:mt-1 sm:text-[10px]"></div>
+          <div class="profile-text-box w-[75%] min-w-0 text-left leading-tight text-slate-900 sm:w-[52%]">
+            <div id="card-name" class="truncate text-[10px] font-bold tracking-tight sm:text-base"></div>
+            <div id="card-role" class="truncate text-[7.5px] font-medium text-slate-600 sm:text-[10px]"></div>
+            <div id="card-origin" class="mt-0.5 inline-flex w-fit max-w-full items-center truncate rounded-full border border-blue-700/20 bg-blue-700/10 px-1.5 py-[1px] font-mono text-[7.5px] font-semibold text-blue-900 sm:mt-1 sm:text-[10px]"></div>
           </div>
         </div>
       </div>
@@ -224,45 +262,34 @@
 
     <!-- KONTAK -->
     <section id="cv" class="py-8">
-      <div class="mb-3 flex items-center gap-2.5">
-        <span class="flex h-8 w-8 items-center justify-center border-2 border-zinc-950 bg-red-600 font-mono text-xs font-bold text-white">01</span>
-        <p class="text-lg font-extrabold uppercase tracking-[0.18em] text-zinc-950 sm:text-xl">
-          CURRICULUM VITAE
-        </p>
+      <div class="mb-3 flex items-center gap-2.5 px-1">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700/10 font-mono text-xs font-bold text-blue-800">01</span>
+        <p class="text-base font-bold uppercase tracking-[0.18em] text-slate-800 sm:text-lg">CURRICULUM VITAE</p>
       </div>
 
-      <div class="bh-box p-6 sm:p-7">
-        <div class="flex flex-col justify-between gap-2 border-b-2 border-zinc-950 pb-4 sm:flex-row sm:items-end">
-          <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Kontak</h2>
-          <span class="font-mono text-xs font-bold uppercase text-blue-700"></span>
+      <div class="ag-card rounded-3xl p-6 sm:p-7">
+        <div class="flex flex-col justify-between gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Kontak</h2>
+          <span class="font-mono text-xs font-medium text-slate-500">Profil Resmi</span>
         </div>
 
         <div class="mt-5 grid gap-4 sm:grid-cols-3">
-          <div class="bh-box-sm p-4">
-            <div class="flex items-center gap-2">
-              <span class="h-3 w-3 rounded-full bg-red-600"></span>
-              <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-700">Telepon / WA</span>
-            </div>
-            <p id="cv-phone" class="mt-2.5 text-sm font-bold text-zinc-950 break-all"></p>
+          <div class="ag-card-sm rounded-2xl p-4">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-blue-700">Telepon / WA</span>
+            <p id="cv-phone" class="mt-2 text-sm font-semibold text-slate-900 break-all"></p>
           </div>
 
-          <button id="copy-cv-email" type="button" class="bh-box-sm text-left p-4 hover:bg-yellow-50 transition">
+          <button id="copy-cv-email" type="button" class="ag-card-sm rounded-2xl p-4 text-left transition hover:border-blue-400">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="h-3 w-3 bg-blue-700"></span>
-                <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-700">Email</span>
-              </div>
-              <span id="cv-email-badge" class="border border-zinc-950 bg-yellow-400 px-2 py-0.5 font-mono text-[10px] font-bold text-zinc-950">Salin</span>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-blue-700">Email</span>
+              <span id="cv-email-badge" class="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-700">Salin</span>
             </div>
-            <p id="cv-email" class="mt-2.5 text-sm font-bold text-zinc-950 break-all"></p>
+            <p id="cv-email" class="mt-2 text-sm font-semibold text-slate-900 break-all"></p>
           </button>
 
-          <div class="bh-box-sm p-4">
-            <div class="flex items-center gap-2">
-              <span class="h-3 w-3 bg-orange-600"></span>
-              <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-700">Alamat Domisili</span>
-            </div>
-            <p id="cv-address" class="mt-2.5 text-sm font-bold text-zinc-950 leading-snug"></p>
+          <div class="ag-card-sm rounded-2xl p-4">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-blue-700">Alamat Domisili</span>
+            <p id="cv-address" class="mt-2 text-sm font-semibold text-slate-900 leading-snug"></p>
           </div>
         </div>
       </div>
@@ -271,8 +298,8 @@
     <!-- Pendidikan -->
     <section id="pendidikan" class="py-8">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-blue-700 font-mono text-xs font-bold text-white">02</span>
-        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Pendidikan</h2>
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-700/10 font-mono text-xs font-bold text-blue-800">02</span>
+        <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Pendidikan</h2>
       </div>
       <div id="pendidikan-list" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </section>
@@ -280,8 +307,8 @@
     <!-- Pengalaman Organisasi -->
     <section id="organisasi" class="py-8">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-yellow-400 font-mono text-xs font-bold text-zinc-950">03</span>
-        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Pengalaman Organisasi</h2>
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-700/10 font-mono text-xs font-bold text-blue-800">03</span>
+        <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Pengalaman Organisasi</h2>
       </div>
       <div id="organisasi-list" class="mt-4 space-y-3"></div>
     </section>
@@ -289,8 +316,8 @@
     <!-- Pengalaman Magang -->
     <section id="magang" class="py-8">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-red-600 font-mono text-xs font-bold text-white">04</span>
-        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Pengalaman Magang</h2>
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-700/10 font-mono text-xs font-bold text-blue-800">04</span>
+        <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Pengalaman Magang</h2>
       </div>
       <div id="magang-list" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </section>
@@ -298,18 +325,18 @@
     <!-- Prestasi / Penghargaan -->
     <section id="prestasi" class="py-8">
       <div class="flex items-center gap-2.5">
-        <span class="flex h-7 w-7 items-center justify-center border-2 border-zinc-950 bg-zinc-950 font-mono text-xs font-bold text-yellow-400">05</span>
-        <h2 class="text-xl font-extrabold text-zinc-950 sm:text-2xl">Prestasi / Penghargaan</h2>
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-700/10 font-mono text-xs font-bold text-blue-800">05</span>
+        <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Prestasi / Penghargaan</h2>
       </div>
       <div id="prestasi-list" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
     <!-- Photo Gallery -->
     <section id="galeri" class="py-10">
-      <div class="bh-box p-6 sm:p-8">
-        <div class="flex flex-col justify-between gap-2 border-b-2 border-zinc-950 pb-4 sm:flex-row sm:items-end">
-          <h2 class="text-2xl font-extrabold text-zinc-950 sm:text-3xl">Photo Gallery</h2>
-          <span class="font-mono text-xs font-bold uppercase text-zinc-600">Arsip Visual</span>
+      <div class="ag-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
+          <h2 class="text-2xl font-bold text-slate-900 sm:text-3xl">Photo Gallery</h2>
+          <span class="font-mono text-xs text-slate-500">Arsip Visual</span>
         </div>
         <div class="carousel-viewport mt-6">
           <div id="carousel-track" class="carousel-track"></div>
@@ -319,11 +346,11 @@
 
     <!-- Contact Footer -->
     <section id="contact" class="pb-5 pt-4">
-      <div class="bh-box bg-blue-700 p-7 text-white sm:p-9">
+      <div class="rounded-3xl border border-blue-900/15 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-7 text-white sm:p-9">
         <div class="grid gap-6 md:grid-cols-[1.25fr_0.95fr] md:items-center">
           <div>
-            <h2 class="text-xl font-extrabold sm:text-2xl">Address.</h2>
-            <p id="footer-address" class="mt-2 text-sm font-medium text-blue-50"></p>
+            <h2 class="text-xl font-bold sm:text-2xl">Address.</h2>
+            <p id="footer-address" class="mt-2 text-sm text-slate-200"></p>
             <div class="mt-5 flex flex-wrap items-center gap-3">
               <div id="contact-links" class="flex flex-wrap gap-2"></div>
             </div>
@@ -335,7 +362,7 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Buka lokasi di Google Maps"
-            class="bh-box-sm group relative block h-44 w-full overflow-hidden bg-zinc-950 sm:h-48"
+            class="group relative block h-44 w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-950 sm:h-48"
           >
             <img
               id="footer-map-img"
@@ -344,12 +371,12 @@
               class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
-            <div class="hidden h-full w-full flex-col items-center justify-center gap-1 bg-zinc-900 p-4 text-center text-xs text-white">
-              <span class="font-mono text-lg font-bold text-yellow-400">MAP</span>
-              <span class="font-bold">Buka Google Maps</span>
-              <span class="text-zinc-400">Upload maps-sukorejo.png di root repo</span>
+            <div class="hidden h-full w-full flex-col items-center justify-center gap-1 bg-slate-900 p-4 text-center text-xs text-slate-200">
+              <span class="font-mono text-base font-bold text-sky-300">MAP</span>
+              <span class="font-medium">Buka Google Maps</span>
+              <span class="text-slate-400">Upload maps-sukorejo.png di root repo</span>
             </div>
-            <span class="pointer-events-none absolute bottom-2.5 right-2.5 border-2 border-zinc-950 bg-yellow-400 px-3 py-1 text-xs font-bold text-zinc-950">
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900">
               Buka Maps ↗
             </span>
           </a>
@@ -362,28 +389,28 @@
       <button
         id="btn-open-cv-password"
         type="button"
-        class="bh-btn inline-flex items-center gap-3 bg-red-600 px-6 py-3 text-base font-extrabold text-white"
+        class="ag-btn inline-flex items-center gap-3 rounded-2xl bg-blue-700 px-6 py-3 text-base font-semibold text-white hover:bg-blue-800"
       >
-        <span class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-zinc-950 bg-yellow-400 text-zinc-950" aria-hidden="true">↓</span>
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white" aria-hidden="true">↓</span>
         <span>Unduh CV</span>
       </button>
 
-      <p class="bh-box-sm px-4 py-1.5 text-xs font-bold text-zinc-950">
-        Pengunjung Profil = <span id="profile-visitor-count" class="font-mono text-blue-700">—</span> kali dikunjungi
+      <p class="ag-card-sm rounded-full px-4 py-1.5 text-xs font-medium text-slate-700">
+        Pengunjung Profil = <span id="profile-visitor-count" class="font-mono font-bold text-blue-700">—</span> kali dikunjungi
       </p>
     </div>
   </main>
 
   <!-- Modal Verifikasi Password -->
-  <div id="cv-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
-    <div class="bh-box w-full max-w-sm p-5 text-zinc-950">
-      <h3 class="text-base font-extrabold">Masukkan Password CV</h3>
-      <p class="mt-1 text-xs text-zinc-600">Diperlukan password untuk mengunduh CV dalam bentuk foto.</p>
-      <input id="cv-password-input" type="password" placeholder="Password..." class="mt-3 w-full border-2 border-zinc-950 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:bg-yellow-50" />
-      <p id="cv-password-error" class="mt-1.5 hidden text-xs font-bold text-red-600">Password salah. Coba lagi.</p>
+  <div id="cv-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div class="ag-card w-full max-w-sm rounded-2xl p-5 text-slate-900">
+      <h3 class="text-base font-bold">Masukkan Password CV</h3>
+      <p class="mt-1 text-xs text-slate-600">Diperlukan password untuk mengunduh CV dalam bentuk foto.</p>
+      <input id="cv-password-input" type="password" placeholder="Password..." class="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600" />
+      <p id="cv-password-error" class="mt-1.5 hidden text-xs font-semibold text-rose-600">Password salah. Coba lagi.</p>
       <div class="mt-4 flex justify-end gap-2">
-        <button id="btn-cancel-cv-password" type="button" class="bh-btn bg-white px-3.5 py-2 text-xs font-bold text-zinc-950">Batal</button>
-        <button id="btn-confirm-cv-download" type="button" class="bh-btn bg-blue-700 px-4 py-2 text-xs font-bold text-white">Verifikasi &amp; Unduh</button>
+        <button id="btn-cancel-cv-password" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">Batal</button>
+        <button id="btn-confirm-cv-download" type="button" class="rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Verifikasi &amp; Unduh</button>
       </div>
     </div>
   </div>
@@ -629,9 +656,9 @@
         const leadHtml = lead.length ? `
           <div class="grid gap-3 sm:grid-cols-2">
             ${lead.map(i => `
-              <div class="bh-box-sm bg-yellow-400 px-4 py-3.5 text-zinc-950">
-                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-800">Ketua Umum</p>
-                <p class="mt-1 text-sm font-extrabold sm:text-base">${i.text}</p>
+              <div class="rounded-2xl border border-blue-700/25 bg-blue-700/10 px-4 py-3.5 text-slate-900">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-800">Ketua Umum</p>
+                <p class="mt-1 text-sm font-bold sm:text-base">${i.text}</p>
               </div>
             `).join("")}
           </div>
@@ -639,9 +666,9 @@
         const restHtml = rest.length ? `
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             ${rest.map(i => `
-              <div class="bh-box-sm flex items-start gap-3 px-4 py-3">
-                <span class="mt-1.5 h-2.5 w-2.5 shrink-0 bg-blue-700"></span>
-                <p class="text-sm font-semibold leading-snug text-zinc-900">${i.text}</p>
+              <div class="ag-card-sm flex items-start gap-3 rounded-2xl px-4 py-3">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-700"></span>
+                <p class="text-sm font-medium leading-snug text-slate-800">${i.text}</p>
               </div>
             `).join("")}
           </div>
@@ -653,9 +680,9 @@
         const target = document.getElementById(targetId);
         if (!target) return;
         target.innerHTML = items.map(text => `
-          <div class="bh-box-sm flex items-start gap-3 px-4 py-3">
-            <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-red-600"></span>
-            <p class="text-sm font-semibold leading-snug text-zinc-900">${text}</p>
+          <div class="ag-card-sm flex items-start gap-3 rounded-2xl px-4 py-3">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-sky-600"></span>
+            <p class="text-sm font-medium leading-snug text-slate-800">${text}</p>
           </div>
         `).join("");
       }
@@ -674,16 +701,16 @@
         track.innerHTML = doubledGallery.map(item => {
           const hasSrc = Boolean(item.src && item.src.trim());
           return `
-            <figure class="bh-box-sm relative h-56 w-72 shrink-0 overflow-hidden sm:h-64 sm:w-80">
+            <figure class="ag-card-sm relative h-56 w-72 shrink-0 overflow-hidden rounded-2xl sm:h-64 sm:w-80">
               ${hasSrc
                 ? `<img src="${item.src}" alt="${item.caption}" class="h-full w-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
                 : ""
               }
-              <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-zinc-100 p-4 text-center">
-                <span class="h-6 w-6 rounded-full border-2 border-zinc-950 bg-yellow-400"></span>
-                <p class="mt-2 font-mono text-xs font-bold text-zinc-700">on going</p>
+              <div class="${hasSrc ? "hidden" : "flex"} h-full w-full flex-col items-center justify-center bg-slate-100 p-4 text-center">
+                <span class="h-5 w-5 rounded-full bg-blue-700/20 ring-2 ring-blue-700/40"></span>
+                <p class="mt-2 font-mono text-xs font-medium text-slate-600">on going</p>
               </div>
-              <figcaption class="absolute inset-x-0 bottom-0 border-t-2 border-zinc-950 bg-white px-4 py-2.5 text-xs font-bold text-zinc-950">
+              <figcaption class="absolute inset-x-0 bottom-0 border-t border-slate-200 bg-white/95 px-4 py-2.5 text-xs font-semibold text-slate-800">
                 ${item.caption}
               </figcaption>
             </figure>
@@ -694,7 +721,7 @@
       const contactLinks = document.getElementById("contact-links");
       if (contactLinks) {
         contactLinks.innerHTML = p.links.map(l => `
-          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="bh-btn inline-flex items-center gap-1.5 bg-white px-4 py-2 text-sm font-bold text-zinc-950">
+          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="ag-btn inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-100">
             <span>${l.label}</span>
             <span>↗</span>
           </a>
