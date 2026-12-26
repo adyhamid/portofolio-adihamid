@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio & CV — Adi Hamid</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -532,6 +533,7 @@
         <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white" aria-hidden="true">↓</span>
         <span>Unduh CV</span>
       </button>
+      <span id="cv-download-status" class="font-mono text-[11px] text-slate-600"></span>
 
       <p class="ag-card-sm rounded-full px-4 py-1.5 text-xs font-medium text-slate-700">
         Pengunjung Profil = <span id="profile-visitor-count" class="font-mono font-bold text-blue-700">—</span> kali dikunjungi
@@ -543,7 +545,7 @@
   <div id="cv-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="ag-card w-full max-w-sm rounded-2xl p-5 text-slate-900">
       <h3 class="text-base font-bold">Masukkan Password CV</h3>
-      <p class="mt-1 text-xs text-slate-600">Diperlukan password untuk mengunduh CV dalam bentuk foto.</p>
+      <p class="mt-1 text-xs text-slate-600">Diperlukan password untuk mengunduh kartu CV dalam bentuk foto.</p>
       <input id="cv-password-input" type="password" placeholder="Password..." class="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600" />
       <p id="cv-password-error" class="mt-1.5 hidden text-xs font-semibold text-rose-600">Password salah. Coba lagi.</p>
       <div class="mt-4 flex justify-end gap-2">
@@ -553,11 +555,356 @@
     </div>
   </div>
 
+  <!-- Modal Pratinjau PNG CV (khusus HP jika auto-download diblokir) -->
+  <div id="cv-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-3 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+        <h3 class="text-sm font-bold text-slate-900">Pratinjau Kartu CV (PNG)</h3>
+        <button id="close-cv-preview" type="button" class="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">Tutup ✕</button>
+      </div>
+      <div class="overflow-auto p-4">
+        <img id="preview-cv-img" alt="Pratinjau CV" class="w-full rounded-2xl border border-slate-200" />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <span class="text-[11px] text-slate-600">Di HP: tahan gambar lalu Simpan, atau klik Unduh.</span>
+        <a id="preview-cv-link" download="CV-Adi-Hamid.png" class="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">Unduh PNG</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROFILE_DATA = {
+      initials: "AH",
+      name: "Adi Hamid",
+      role: "Mahasiswa & Educator",
+      originShort: "Kendal",
+      badge: "Available for new ventures & collaborations",
+      headline: "Growing Through Knowledge, Creating Impact Trough Education",
+      subheadline: "Bergerak dengan ilmu pengetahuan, berlandaskan nilai-nilai keislaman",
+      photoUrl: "profile.png",
+      phone: "+62",
+      email: "2304010014@unimma.ac.id",
+      address: "Magelang",
+      organisasi: [
+        { text: "UKM HW UNIMMA 2025-2026 : Ketua Umum", lead: true },
+        { text: "FMB UNIMMA 2025-2026 : Ketua Umum", lead: true },
+        { text: "IMM KOMAI UNIMMA 2024-2025 : Kabid SPM" },
+        { text: "FMB UNIMMA 2024-2025 : Kabid Minat Bakat" },
+        { text: "PR IPM SMK Muhammadiyah 1 Temanggung" },
+        { text: "PD IPM Kab. Temanggung" },
+        { text: "MDMC Kab. Kendal" },
+        { text: "PR Pemuda Muhammadiyah" }
+      ],
+      magang: [
+        "LPPL Temanggung TV",
+        "PPLP SMA Muhammadiyah 1 Muntilan Magelang"
+      ],
+      prestasi: [
+        "Juara Harapan 1 Tanding Kelas A DANDIM CUP Nasional 2024",
+        "Peserta Lomba Poster Nasional HMPS UIN Abdurrahman Wahid Pekalongan 2025",
+        "Peserta Lomba KTI International Open University 2025",
+        "Peserta Lomba KTI PCIM Pakistan 2025",
+        "Peserta Terbaik DAD IMM Komai 2023",
+        "Peserta Terbaik BAM Unimma 2023",
+        "Peserta Terbaik Baitul Arqam Latihan Instruktur 2025",
+        "Pemateri Kemah Kenaikan Tingkat Qabilah Umar bin Khatab SMA Muhammadiyah Purworejo 2025",
+        "Pemateri Birokrasi UKM HW 2025",
+        "Pemateri Kelas Tamu HW SMK Mutual 2026",
+        "Pemateri Kepanduan UKM HW 2026",
+        "Pemateri LKKM-PD HMJ PGMI & HES Unimma 2026"
+      ],
+      pendidikan: [
+        "SD Negeri 1 Purwosari — 2015",
+        "MTs Muhammadiyah 03 Ngargosari — 2018",
+        "SMK Muhammadiyah 1 Temanggung — 2021 (Teknik Informatika)",
+        "Universitas Muhammadiyah Magelang (S-1 PAI)"
+      ],
+      gallery: [
+        { src: "", caption: "foto 1 (.....)" },
+        { src: "", caption: "foto 2 (.....)" },
+        { src: "", caption: "foto 3 (.....)" },
+        { src: "", caption: "foto 4 (.....)" }
+      ],
+      fullAddress: "Kecamatan Sukorejo Kabupaten Kendal, Jawa Tengah 51363",
+      links: [
+        { label: "Instagram: sippp.its", url: "https://www.instagram.com/sippp.its" },
+        { label: "Facebook: Ady Hamid", url: "https://facebook.com/AdyHamid798" }
+      ]
+    };
+  </script>
+
+  <!-- Generator Kartu CV (PNG) Ber-Barcode/QR Asli + Password 7980 -->
   <script>
     (() => {
       const CV_PASSWORD = "7980";
-      const CV_FILE_URL = "CV-Adi Hamid.jpg";
-      const CV_DOWNLOAD_NAME = "CV-Adi Hamid.jpg";
+      const CV_URL = "https://portofolio-adihamid.vercel.app";
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapLines(ctx, text, maxWidth, maxLines = 3) {
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = "";
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width <= maxWidth) {
+            line = test;
+          } else {
+            if (line) lines.push(line);
+            line = w;
+            if (lines.length >= maxLines) break;
+          }
+        }
+        if (line && lines.length < maxLines) lines.push(line);
+        return lines;
+      }
+
+      function loadImgSafe(src, timeoutMs = 4000, useCors = true) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          let done = false;
+          const img = new Image();
+          if (useCors) img.crossOrigin = "anonymous";
+          const t = setTimeout(() => { if (!done) { done = true; resolve(null); } }, timeoutMs);
+          img.onload = () => { if (!done) { done = true; clearTimeout(t); resolve(img); } };
+          img.onerror = () => { if (!done) { done = true; clearTimeout(t); resolve(null); } };
+          img.src = src;
+        });
+      }
+
+      async function loadRealQr(url, size) {
+        if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              let settled = false;
+              const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error("timeout")); } }, 3500);
+              const finish = (err, res) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (err || !res) reject(err || new Error("empty"));
+                else resolve(res);
+              };
+              try {
+                const p = window.QRCode.toDataURL(url, {
+                  width: size,
+                  margin: 2,
+                  errorCorrectionLevel: "M",
+                  color: { dark: "#111827", light: "#ffffff" }
+                }, finish);
+                if (p && typeof p.then === "function") p.then((r) => finish(null, r)).catch((e) => finish(e, null));
+              } catch (e) { finish(e, null); }
+            });
+            const img = await loadImgSafe(dataUrl, 2500, false);
+            if (img) return img;
+          } catch (_) {}
+        }
+        const enc = encodeURIComponent(url);
+        for (const src of [
+          `https://quickchart.io/qr?text=${enc}&size=${size}&margin=2`,
+          `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${enc}`
+        ]) {
+          const img = await loadImgSafe(src, 4200, true);
+          if (img) return img;
+        }
+        return null;
+      }
+
+      async function renderCvCardPng() {
+        const statusEl = document.getElementById("cv-download-status");
+        const p = PROFILE_DATA || {};
+        const W = 1080;
+        const H = 1350;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        // Kertas cetak editorial hangat
+        ctx.fillStyle = "#f4f1ea";
+        ctx.fillRect(0, 0, W, H);
+
+        const pad = 54;
+        drawRoundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 28);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#e2ddd2";
+        ctx.stroke();
+
+        // Strip atas tegas
+        ctx.fillStyle = "#1e293b";
+        drawRoundRect(ctx, pad, pad, W - pad * 2, 14, 28);
+        ctx.fill();
+        ctx.fillRect(pad, pad + 8, W - pad * 2, 8);
+
+        // Foto profil
+        const photoSize = 188;
+        const photoX = pad + 56;
+        const photoY = pad + 64;
+        const photoImg = await loadImgSafe(p.photoUrl || "profile.png", 3000, true);
+
+        ctx.save();
+        drawRoundRect(ctx, photoX, photoY, photoSize, photoSize, 24);
+        ctx.clip();
+        if (photoImg) {
+          const ratio = Math.max(photoSize / photoImg.width, photoSize / photoImg.height);
+          const dw = photoImg.width * ratio;
+          const dh = photoImg.height * ratio;
+          ctx.drawImage(photoImg, photoX + (photoSize - dw) / 2, photoY + (photoSize - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = "#e7e5e4";
+          ctx.fillRect(photoX, photoY, photoSize, photoSize);
+          ctx.fillStyle = "#57534e";
+          ctx.font = "700 48px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText((p.initials || "AH").toUpperCase(), photoX + photoSize / 2, photoY + 112);
+          ctx.textAlign = "left";
+        }
+        ctx.restore();
+
+        // Nama & peran singkat (tanpa tagline panjang)
+        const infoX = photoX + photoSize + 40;
+        ctx.fillStyle = "#111827";
+        ctx.font = "800 44px Inter, sans-serif";
+        const nameLines = wrapLines(ctx, p.name || "Adi Hamid", W - infoX - pad - 48, 2);
+        let ny = photoY + 56;
+        for (const l of nameLines) {
+          ctx.fillText(l, infoX, ny);
+          ny += 52;
+        }
+        if (p.role) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "500 22px Inter, sans-serif";
+          ctx.fillText(p.role, infoX, ny + 8);
+        }
+
+        // Garis pemisah
+        const divY = photoY + photoSize + 48;
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad + 56, divY);
+        ctx.lineTo(W - pad - 56, divY);
+        ctx.stroke();
+
+        // Informasi inti: Alamat, Kontak, Sosial Media
+        let y = divY + 54;
+        const leftX = pad + 56;
+        const contentW = W - pad * 2 - 112;
+
+        const drawSection = (label, lines) => {
+          if (!lines.length) return;
+          ctx.fillStyle = "#64748b";
+          ctx.font = "700 14px 'JetBrains Mono', monospace";
+          ctx.fillText(label.toUpperCase(), leftX, y);
+          y += 32;
+          ctx.fillStyle = "#1f2937";
+          ctx.font = "500 22px Inter, sans-serif";
+          for (const l of lines) {
+            const wrapped = wrapLines(ctx, l, contentW, 2);
+            for (const wl of wrapped) {
+              ctx.fillText(wl, leftX, y);
+              y += 34;
+            }
+          }
+          y += 22;
+        };
+
+        const addr = p.fullAddress || p.address || "";
+        if (addr) drawSection("Alamat", [addr]);
+
+        const contacts = [
+          p.email ? `Email: ${p.email}` : "",
+          p.phone && p.phone !== "+62" ? `Telepon / WA: ${p.phone}` : ""
+        ].filter(Boolean);
+        if (contacts.length) drawSection("Kontak", contacts);
+
+        const socials = (p.links || []).map(l => l.label || l.url).filter(Boolean);
+        if (socials.length) drawSection("Sosial Media", socials);
+
+        // Bagian bawah: Barcode/QR asli + Link tujuan
+        const qrBoxH = 246;
+        const qrBoxY = H - pad - 44 - qrBoxH;
+        drawRoundRect(ctx, pad + 56, qrBoxY, contentW, qrBoxH, 22);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.stroke();
+
+        const qrSize = 186;
+        const qrX = pad + 86;
+        const qrY = qrBoxY + (qrBoxH - qrSize) / 2;
+        const qrImg = await loadRealQr(CV_URL, qrSize * 2);
+        if (qrImg) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+          ctx.imageSmoothingEnabled = true;
+        }
+
+        const qTextX = qrX + qrSize + 36;
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 14px 'JetBrains Mono', monospace";
+        ctx.fillText("SCAN UNTUK BUKA", qTextX, qrBoxY + 96);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 26px Inter, sans-serif";
+        const urlLines = wrapLines(ctx, CV_URL, pad + 56 + contentW - qTextX - 24, 2);
+        let uy = qrBoxY + 138;
+        for (const ul of urlLines) {
+          ctx.fillText(ul, qTextX, uy);
+          uy += 34;
+        }
+
+        let blob = null;
+        let dataUrl = "";
+        try {
+          blob = await new Promise((res) => canvas.toBlob((b) => res(b), "image/png"));
+          dataUrl = canvas.toDataURL("image/png");
+        } catch (_) {
+          if (statusEl) statusEl.textContent = "Gagal ekspor PNG karena blokir CORS.";
+          return;
+        }
+
+        const fileName = "CV-Adi-Hamid.png";
+        const previewModal = document.getElementById("cv-preview-modal");
+        const previewImg = document.getElementById("preview-cv-img");
+        const previewLink = document.getElementById("preview-cv-link");
+        if (previewImg && previewLink) {
+          previewImg.src = dataUrl;
+          previewLink.href = blob ? URL.createObjectURL(blob) : dataUrl;
+          previewLink.download = fileName;
+        }
+
+        try {
+          const a = document.createElement("a");
+          const url = blob ? URL.createObjectURL(blob) : dataUrl;
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (blob) setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch (_) {}
+
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") && previewModal) {
+          previewModal.classList.remove("hidden");
+          previewModal.classList.add("flex");
+        }
+
+        if (statusEl) {
+          statusEl.textContent = "Kartu CV (PNG) siap / diunduh.";
+          setTimeout(() => { statusEl.textContent = ""; }, 2800);
+        }
+      }
 
       const modal = document.getElementById("cv-password-modal");
       const openBtn = document.getElementById("btn-open-cv-password");
@@ -586,23 +933,25 @@
       modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
       input?.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmBtn?.click(); });
 
-      confirmBtn?.addEventListener("click", () => {
+      confirmBtn?.addEventListener("click", async () => {
         if (input.value.trim() !== CV_PASSWORD) {
           errorEl.textContent = "Password salah. Coba lagi.";
           errorEl.classList.remove("hidden");
           return;
         }
-        try {
-          const link = document.createElement("a");
-          link.href = CV_FILE_URL;
-          link.download = CV_DOWNLOAD_NAME;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          closeModal();
-        } catch (_) {
-          errorEl.textContent = "Gagal mengunduh file CV.";
-          errorEl.classList.remove("hidden");
+        closeModal();
+        await renderCvCardPng();
+      });
+
+      const previewModal = document.getElementById("cv-preview-modal");
+      document.getElementById("close-cv-preview")?.addEventListener("click", () => {
+        previewModal?.classList.add("hidden");
+        previewModal?.classList.remove("flex");
+      });
+      previewModal?.addEventListener("click", (e) => {
+        if (e.target === previewModal) {
+          previewModal.classList.add("hidden");
+          previewModal.classList.remove("flex");
         }
       });
     })();
@@ -681,67 +1030,6 @@
         }
       })();
     })();
-  </script>
-
-  <script>
-    const PROFILE_DATA = {
-      initials: "AH",
-      name: "Adi Hamid",
-      role: "Mahasiswa & Educator",
-      originShort: "Kendal",
-      badge: "Available for new ventures & collaborations",
-      headline: "Growing Through Knowledge, Creating Impact Trough Education",
-      subheadline: "Bergerak dengan ilmu pengetahuan, berlandaskan nilai-nilai keislaman",
-      photoUrl: "profile.png",
-      phone: "+62",
-      email: "2304010014@unimma.ac.id",
-      address: "Magelang",
-      organisasi: [
-        { text: "UKM HW UNIMMA 2025-2026 : Ketua Umum", lead: true },
-        { text: "FMB UNIMMA 2025-2026 : Ketua Umum", lead: true },
-        { text: "IMM KOMAI UNIMMA 2024-2025 : Kabid SPM" },
-        { text: "FMB UNIMMA 2024-2025 : Kabid Minat Bakat" },
-        { text: "PR IPM SMK Muhammadiyah 1 Temanggung" },
-        { text: "PD IPM Kab. Temanggung" },
-        { text: "MDMC Kab. Kendal" },
-        { text: "PR Pemuda Muhammadiyah" }
-      ],
-      magang: [
-        "LPPL Temanggung TV",
-        "PPLP SMA Muhammadiyah 1 Muntilan Magelang"
-      ],
-      prestasi: [
-        "Juara Harapan 1 Tanding Kelas A DANDIM CUP Nasional 2024",
-        "Peserta Lomba Poster Nasional HMPS UIN Abdurrahman Wahid Pekalongan 2025",
-        "Peserta Lomba KTI International Open University 2025",
-        "Peserta Lomba KTI PCIM Pakistan 2025",
-        "Peserta Terbaik DAD IMM Komai 2023",
-        "Peserta Terbaik BAM Unimma 2023",
-        "Peserta Terbaik Baitul Arqam Latihan Instruktur 2025",
-        "Pemateri Kemah Kenaikan Tingkat Qabilah Umar bin Khatab SMA Muhammadiyah Purworejo 2025",
-        "Pemateri Birokrasi UKM HW 2025",
-        "Pemateri Kelas Tamu HW SMK Mutual 2026",
-        "Pemateri Kepanduan UKM HW 2026",
-        "Pemateri LKKM-PD HMJ PGMI & HES Unimma 2026"
-      ],
-      pendidikan: [
-        "SD Negeri 1 Purwosari — 2015",
-        "MTs Muhammadiyah 03 Ngargosari — 2018",
-        "SMK Muhammadiyah 1 Temanggung — 2021 (Teknik Informatika)",
-        "Universitas Muhammadiyah Magelang (S-1 PAI)"
-      ],
-      gallery: [
-        { src: "", caption: "foto 1 (.....)" },
-        { src: "", caption: "foto 2 (.....)" },
-        { src: "", caption: "foto 3 (.....)" },
-        { src: "", caption: "foto 4 (.....)" }
-      ],
-      fullAddress: "Kecamatan Sukorejo Kabupaten Kendal, Jawa Tengah 51363",
-      links: [
-        { label: "Instagram: sippp.its", url: "https://www.instagram.com/sippp.its" },
-        { label: "Facebook: Ady Hamid", url: "https://facebook.com/AdyHamid798" }
-      ]
-    };
   </script>
 
   <script>
