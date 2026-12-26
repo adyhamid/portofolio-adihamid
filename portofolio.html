@@ -238,12 +238,29 @@
   <div id="portfolio-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm">
     <div class="ag-card w-full max-w-sm rounded-2xl p-5 text-slate-900">
       <h3 class="text-base font-bold">Masukkan Password Portofolio</h3>
-      <p class="mt-1 text-xs text-slate-600">Diperlukan password untuk mengunduh kartu barcode Portofolio dalam bentuk foto.</p>
+      <p class="mt-1 text-xs text-slate-600">Diperlukan password untuk mengunduh Portofolio dalam bentuk foto.</p>
       <input id="portfolio-password-input" type="password" placeholder="Password..." class="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600" />
       <p id="portfolio-password-error" class="mt-1.5 hidden text-xs font-semibold text-rose-600">Password salah. Coba lagi.</p>
       <div class="mt-4 flex justify-end gap-2">
         <button id="btn-cancel-portfolio-password" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">Batal</button>
         <button id="btn-confirm-portfolio-download" type="button" class="ag-pill-brand rounded-xl px-4 py-2 text-xs font-semibold text-white">Verifikasi &amp; Unduh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pratinjau & Simpan Manual (khusus HP jika auto-download diblokir) -->
+  <div id="portfolio-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-3 backdrop-blur-sm">
+    <div class="ag-card flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+        <h3 class="text-sm font-bold text-slate-950">Pratinjau Portofolio PNG</h3>
+        <button id="close-preview-modal" type="button" class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">Tutup ✕</button>
+      </div>
+      <div class="overflow-auto p-4">
+        <img id="preview-portfolio-img" alt="Pratinjau Portofolio" class="w-full rounded-xl border border-slate-200" />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/90 px-5 py-3">
+        <span class="text-[11px] text-slate-600">Di HP: tahan gambar lalu pilih Simpan, atau klik Unduh.</span>
+        <a id="preview-download-link" download="Portofolio-Adi-Hamid.png" class="ag-pill-brand rounded-full px-4 py-2 text-xs font-semibold text-white">Unduh PNG</a>
       </div>
     </div>
   </div>
@@ -583,6 +600,23 @@
       observeReveals();
     }
 
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        const test = current ? `${current} ${w}` : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -612,20 +646,54 @@
           });
           return;
         }
+        resolve(null);
+      });
+    }
 
-        const fallback = new Image();
-        fallback.crossOrigin = "anonymous";
-        fallback.onload = () => resolve(fallback);
-        fallback.onerror = () => resolve(null);
-        fallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}`;
+    function canvasToBlobAsync(canvas) {
+      return new Promise((resolve) => {
+        if (typeof canvas.toBlob === "function") {
+          canvas.toBlob((blob) => resolve(blob), "image/png");
+          return;
+        }
+        resolve(null);
       });
     }
 
     async function downloadPortfolioPng() {
       const statusEl = document.getElementById("download-status");
-      const width = 900;
-      const height = 620;
-      const pad = 48;
+      const items = activeCategory === "Semua"
+        ? PORTFOLIO_ITEMS
+        : PORTFOLIO_ITEMS.filter(i => i.category === activeCategory);
+
+      const width = 1240;
+      const padX = 56;
+      const headerH = 186;
+      const cardGap = 22;
+      const cardW = (width - padX * 2 - cardGap) / 2;
+      const rows = Math.ceil(items.length / 2);
+
+      const tempCanvas = document.createElement("canvas");
+      const tCtx = tempCanvas.getContext("2d");
+      tCtx.font = "600 18px Inter, sans-serif";
+
+      const cardHeights = items.map(item => {
+        const titleLines = wrapCanvasText(tCtx, item.title, cardW - 48).slice(0, 2);
+        const sumLines = wrapCanvasText(tCtx, item.summary, cardW - 48).slice(0, 3);
+        const hlCount = Math.min((item.highlights || []).length, 2);
+        return 112 + titleLines.length * 28 + sumLines.length * 24 + hlCount * 22;
+      });
+
+      const rowHeights = [];
+      for (let r = 0; r < rows; r++) {
+        const a = cardHeights[r * 2] || 0;
+        const b = cardHeights[r * 2 + 1] || 0;
+        rowHeights.push(Math.max(a, b));
+      }
+
+      const bodyH = rowHeights.reduce((acc, h) => acc + h + cardGap, 0);
+      const bottomQrH = 230;
+      const height = headerH + bodyH + bottomQrH + 44;
 
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -634,76 +702,133 @@
 
       const bgGrad = ctx.createLinearGradient(0, 0, width, height);
       bgGrad.addColorStop(0, "#eaf0f9");
-      bgGrad.addColorStop(0.55, "#dbeafe");
+      bgGrad.addColorStop(0.5, "#dbeafe");
       bgGrad.addColorStop(1, "#e0e7ff");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Kartu utama
-      drawRoundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 32);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(30, 64, 175, 0.18)";
-      ctx.stroke();
-
-      // Header strip
-      const headGrad = ctx.createLinearGradient(pad, pad, width - pad, pad + 128);
+      // Header bersih (tanpa FILTER: SEMUA / Total Karya)
+      const headGrad = ctx.createLinearGradient(padX, 42, width - padX, 162);
       headGrad.addColorStop(0, "#1d4ed8");
       headGrad.addColorStop(0.6, "#3730a3");
       headGrad.addColorStop(1, "#0284c7");
-      drawRoundRect(ctx, pad, pad, width - pad * 2, 128, 32);
+      drawRoundRect(ctx, padX, 42, width - padX * 2, 120, 28);
       ctx.fillStyle = headGrad;
       ctx.fill();
-      ctx.fillRect(pad, pad + 92, width - pad * 2, 36);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 32px Inter, sans-serif";
-      ctx.fillText("Portofolio Karya — Adi Hamid", pad + 36, pad + 76);
+      ctx.font = "800 38px Inter, sans-serif";
+      ctx.fillText("Portofolio Karya — Adi Hamid, S.Pd", padX + 34, 114);
 
-      // Label tujuan lebih lanjut
-      ctx.fillStyle = "#1d4ed8";
-      ctx.font = "700 13px 'JetBrains Mono', monospace";
-      ctx.fillText("AKSES LEBIH LANJUT", width / 2, 236);
-      ctx.textAlign = "center";
-      ctx.fillText("AKSES LEBIH LANJUT", width / 2, 236);
+      // Kartu item karya
+      let cursorY = headerH;
+      for (let r = 0; r < rows; r++) {
+        const h = rowHeights[r];
+        for (let c = 0; c < 2; c++) {
+          const idx = r * 2 + c;
+          const item = items[idx];
+          if (!item) continue;
 
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "700 24px Inter, sans-serif";
-      ctx.fillText(PORTFOLIO_URL, width / 2, 276);
+          const x = padX + c * (cardW + cardGap);
+          const y = cursorY;
 
-      // Kotak barcode/QR
-      const qrSize = 236;
-      const qrBoxX = (width - qrSize) / 2 - 18;
-      const qrBoxY = 308;
-      drawRoundRect(ctx, qrBoxX, qrBoxY, qrSize + 36, qrSize + 36, 24);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.stroke();
+          drawRoundRect(ctx, x, y, cardW, h, 22);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.18)";
+          ctx.stroke();
 
-      const qrImg = await loadQrImage(PORTFOLIO_URL, qrSize);
-      if (qrImg) {
-        ctx.drawImage(qrImg, qrBoxX + 18, qrBoxY + 18, qrSize, qrSize);
-      } else {
-        ctx.fillStyle = "#475569";
-        ctx.font = "600 14px 'JetBrains Mono', monospace";
-        ctx.fillText("Scan URL di atas", width / 2, qrBoxY + (qrSize + 36) / 2);
+          ctx.fillStyle = "#1d4ed8";
+          ctx.font = "700 12px 'JetBrains Mono', monospace";
+          ctx.fillText(`${item.category}  ·  ${item.year}  ·  ${item.role}`, x + 24, y + 36);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 22px Inter, sans-serif";
+          const titleLines = wrapCanvasText(ctx, item.title, cardW - 48).slice(0, 2);
+          let ty = y + 70;
+          for (const line of titleLines) {
+            ctx.fillText(line, x + 24, ty);
+            ty += 28;
+          }
+
+          ctx.fillStyle = "#475569";
+          ctx.font = "500 16px Inter, sans-serif";
+          const sumLines = wrapCanvasText(ctx, item.summary, cardW - 48).slice(0, 3);
+          for (const line of sumLines) {
+            ctx.fillText(line, x + 24, ty + 4);
+            ty += 24;
+          }
+
+          ctx.fillStyle = "#1e3a8a";
+          ctx.font = "600 14px Inter, sans-serif";
+          const hls = (item.highlights || []).slice(0, 2);
+          for (const hl of hls) {
+            ctx.fillText(`• ${hl}`, x + 24, ty + 10);
+            ty += 22;
+          }
+        }
+        cursorY += h + cardGap;
       }
 
-      ctx.textAlign = "left";
+      // Bagian paling bawah: Barcode/QR + Link tujuan lebih lanjut
+      const boxY = cursorY + 4;
+      drawRoundRect(ctx, padX, boxY, width - padX * 2, 186, 26);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
+      ctx.stroke();
 
-      const link = document.createElement("a");
-      link.download = "Portofolio-Adi-Hamid-Barcode.png";
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const qrSize = 144;
+      const qrImg = await loadQrImage(PORTFOLIO_URL, qrSize);
+      if (qrImg) {
+        ctx.drawImage(qrImg, padX + 24, boxY + 21, qrSize, qrSize);
+      }
+
+      const textX = padX + qrSize + 52;
+      ctx.fillStyle = "#1d4ed8";
+      ctx.font = "700 13px 'JetBrains Mono', monospace";
+      ctx.fillText("AKSES LEBIH LANJUT", textX, boxY + 68);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 28px Inter, sans-serif";
+      ctx.fillText(PORTFOLIO_URL, textX, boxY + 114);
+
+      const fileName = "Portofolio-Adi-Hamid.png";
+      const blob = await canvasToBlobAsync(canvas);
+      const dataUrl = canvas.toDataURL("image/png");
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      const previewModal = document.getElementById("portfolio-preview-modal");
+      const previewImg = document.getElementById("preview-portfolio-img");
+      const previewLink = document.getElementById("preview-download-link");
+
+      if (previewImg && previewLink) {
+        previewImg.src = dataUrl;
+        previewLink.href = blob ? URL.createObjectURL(blob) : dataUrl;
+        previewLink.download = fileName;
+      }
+
+      try {
+        const link = document.createElement("a");
+        const url = blob ? URL.createObjectURL(blob) : dataUrl;
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        if (blob) setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (_) {}
+
+      if (isMobile && previewModal) {
+        previewModal.classList.remove("hidden");
+        previewModal.classList.add("flex");
+      }
 
       if (statusEl) {
-        statusEl.textContent = "PNG barcode berhasil diunduh.";
-        setTimeout(() => { statusEl.textContent = ""; }, 2600);
+        statusEl.textContent = "PNG portofolio siap / diunduh.";
+        setTimeout(() => { statusEl.textContent = ""; }, 2800);
       }
     }
 
@@ -746,6 +871,18 @@
         await downloadPortfolioPng();
       });
     })();
+
+    const previewModal = document.getElementById("portfolio-preview-modal");
+    document.getElementById("close-preview-modal")?.addEventListener("click", () => {
+      previewModal?.classList.add("hidden");
+      previewModal?.classList.remove("flex");
+    });
+    previewModal?.addEventListener("click", (e) => {
+      if (e.target === previewModal) {
+        previewModal.classList.add("hidden");
+        previewModal.classList.remove("flex");
+      }
+    });
 
     const modal = document.getElementById("detail-modal");
     function openModal(id) {
