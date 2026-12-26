@@ -474,7 +474,7 @@
     };
   </script>
 
-  <!-- Generator CV A4 (PNG) Sinkron PROFILE_DATA + Foto Kiri Miring + Desain Beraksen + QR Asli -->
+  <!-- Generator CV A4 (PNG) Sinkron PROFILE_DATA + Foto Kanan Miring + Bento Grid Berwarna + QR Asli -->
   <script>
     (() => {
       const CV_PASSWORD = "7980";
@@ -550,13 +550,14 @@
         const statusEl = document.getElementById("cv-download-status");
         const p = PROFILE_DATA || {};
 
-        // Ukuran standar A4 (rasio 1 : 1.4142)
         const W = 1240;
         const H = 1754;
-        const padX = 48;
+        const padX = 44;
         const contentW = W - padX * 2;
 
-        const orgItems = (p.organisasi || []).map(o => typeof o === "string" ? o : o.text);
+        const orgRaw = p.organisasi || [];
+        const orgLeads = orgRaw.filter(o => typeof o === "object" && o.lead).map(o => o.text);
+        const orgRest = orgRaw.filter(o => !(typeof o === "object" && o.lead)).map(o => typeof o === "string" ? o : o.text);
         const eduItems = p.pendidikan || [];
         const internItems = p.magang || [];
         const awardItems = p.prestasi || [];
@@ -571,206 +572,325 @@
         const photoImg = await loadImgSafe(p.photoUrl || "profile.png", 3500, true);
         const qrImg = await loadRealQr(CV_URL, 260);
 
-        const drawScene = (scaleFactor) => {
-          const canvas = document.createElement("canvas");
-          canvas.width = W;
-          canvas.height = H;
-          const ctx = canvas.getContext("2d");
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
 
-          // Latar aurora lembut
-          const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-          bgGrad.addColorStop(0, "#eaf0f9");
-          bgGrad.addColorStop(0.5, "#dbeafe");
-          bgGrad.addColorStop(1, "#e0e7ff");
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, W, H);
+        // Latar aurora biru-indigo-sky
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, "#e6eefb");
+        bgGrad.addColorStop(0.5, "#dbeafe");
+        bgGrad.addColorStop(1, "#e0e7ff");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
 
-          // Banner Judul Gagah: CURRICULUM VITAE
-          const bannerY = 38;
-          const bannerH = 112;
-          const bannerGrad = ctx.createLinearGradient(padX, bannerY, W - padX, bannerY + bannerH);
-          bannerGrad.addColorStop(0, "#0f172a");
-          bannerGrad.addColorStop(0.55, "#1d4ed8");
-          bannerGrad.addColorStop(1, "#0284c7");
-          drawRoundRect(ctx, padX, bannerY, contentW, bannerH, 22);
-          ctx.fillStyle = bannerGrad;
+        // Dekorasi cahaya lembut di sudut
+        ctx.fillStyle = "rgba(29, 78, 216, 0.08)";
+        ctx.beginPath(); ctx.arc(W - 90, 120, 220, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(14, 165, 233, 0.09)";
+        ctx.beginPath(); ctx.arc(140, H - 160, 260, 0, Math.PI * 2); ctx.fill();
+
+        // Banner Judul Gagah
+        const bannerY = 34;
+        const bannerH = 104;
+        const bannerGrad = ctx.createLinearGradient(padX, bannerY, W - padX, bannerY + bannerH);
+        bannerGrad.addColorStop(0, "#0f172a");
+        bannerGrad.addColorStop(0.55, "#1d4ed8");
+        bannerGrad.addColorStop(1, "#0284c7");
+        drawRoundRect(ctx, padX, bannerY, contentW, bannerH, 22);
+        ctx.fillStyle = bannerGrad;
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 44px Inter, sans-serif";
+        ctx.fillText("CURRICULUM VITAE", padX + 28, bannerY + 67);
+
+        drawRoundRect(ctx, W - padX - 166, bannerY + 32, 138, 40, 999);
+        ctx.fillStyle = "rgba(255,255,255,0.18)";
+        ctx.fill();
+        ctx.fillStyle = "#e0f2fe";
+        ctx.font = "700 14px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText((p.originShort || "KENDAL").toUpperCase(), W - padX - 97, bannerY + 57);
+        ctx.textAlign = "left";
+
+        // Hero: Identitas di KIRI, Foto di KANAN (sesuai kotak kuning)
+        const heroY = bannerY + bannerH + 14;
+        const heroH = 290;
+        drawRoundRect(ctx, padX, heroY, contentW, heroH, 24);
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.25)";
+        ctx.stroke();
+
+        // Kotak foto kanan dengan bidang miring ala hero web
+        const photoW = 228;
+        const photoH = heroH - 24;
+        const photoX = padX + contentW - photoW - 14;
+        const photoY = heroY + 12;
+
+        drawRoundRect(ctx, photoX, photoY, photoW, photoH, 20);
+        const pGrad = ctx.createLinearGradient(photoX, photoY, photoX, photoY + photoH);
+        pGrad.addColorStop(0, "#e0f2fe");
+        pGrad.addColorStop(0.65, "#dbeafe");
+        pGrad.addColorStop(1, "#e0e7ff");
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+
+        const polyY = photoY + photoH * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(photoX, polyY + 26);
+        ctx.lineTo(photoX + photoW, polyY);
+        ctx.lineTo(photoX + photoW, photoY + photoH);
+        ctx.lineTo(photoX, photoY + photoH);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(29, 78, 216, 0.16)";
+        ctx.fill();
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (photoImg && photoImg.naturalWidth > 0 && photoImg.naturalHeight > 0) {
+          const padI = 8;
+          const ratio = Math.min((photoW - padI * 2) / photoImg.naturalWidth, (photoH - padI * 2) / photoImg.naturalHeight);
+          const dw = photoImg.naturalWidth * ratio;
+          const dh = photoImg.naturalHeight * ratio;
+          ctx.drawImage(photoImg, photoX + (photoW - dw) / 2, photoY + photoH - dh - 4, dw, dh);
+        }
+
+        // Teks identitas di kiri
+        const idX = padX + 26;
+        const idW = photoX - idX - 24;
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 40px Inter, sans-serif";
+        ctx.fillText(p.name || "Adi Hamid", idX, heroY + 58);
+
+        ctx.fillStyle = "#1d4ed8";
+        ctx.font = "700 19px Inter, sans-serif";
+        ctx.fillText(p.role || "Mahasiswa & Educator", idX, heroY + 88);
+
+        const drawPillField = (label, value, fy, fh, accentColor) => {
+          drawRoundRect(ctx, idX, fy, idW, fh, 14);
+          ctx.fillStyle = "#f8fafc";
           ctx.fill();
-
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "900 46px Inter, sans-serif";
-          ctx.fillText("CURRICULUM VITAE", padX + 30, bannerY + 72);
-
-          ctx.fillStyle = "#bae6fd";
-          ctx.font = "700 16px 'JetBrains Mono', monospace";
-          ctx.textAlign = "right";
-          ctx.fillText((p.originShort || "KENDAL").toUpperCase(), W - padX - 30, bannerY + 67);
-          ctx.textAlign = "left";
-
-          // Blok Hero: Foto di KIRI (dengan bidang miring seperti di web) + Nama/Kontak/Alamat di KANAN
-          const heroY = bannerY + bannerH + 18;
-          const heroH = 292;
-          drawRoundRect(ctx, padX, heroY, contentW, heroH, 24);
-          ctx.fillStyle = "rgba(255,255,255,0.94)";
-          ctx.fill();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = "rgba(29, 78, 216, 0.24)";
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
           ctx.stroke();
 
-          // Foto kiri
-          const photoBoxW = 228;
-          const photoBoxH = heroH - 28;
-          const photoX = padX + 16;
-          const photoY = heroY + 14;
-
-          drawRoundRect(ctx, photoX, photoY, photoBoxW, photoBoxH, 18);
-          const pBg = ctx.createLinearGradient(photoX, photoY, photoX, photoY + photoBoxH);
-          pBg.addColorStop(0, "#e0f2fe");
-          pBg.addColorStop(1, "#dbeafe");
-          ctx.fillStyle = pBg;
+          drawRoundRect(ctx, idX, fy, 6, fh, 6);
+          ctx.fillStyle = accentColor;
           ctx.fill();
-
-          // Bidang miring di bagian bawah foto (persis arah 0,24 -> 100,0)
-          const polyTopY = photoY + photoBoxH * 0.62;
-          ctx.beginPath();
-          ctx.moveTo(photoX, polyTopY + 26);
-          ctx.lineTo(photoX + photoBoxW, polyTopY);
-          ctx.lineTo(photoX + photoBoxW, photoY + photoBoxH);
-          ctx.lineTo(photoX, photoY + photoBoxH);
-          ctx.closePath();
-          ctx.fillStyle = "rgba(29, 78, 216, 0.14)";
-          ctx.fill();
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-
-          if (photoImg && photoImg.naturalWidth > 0 && photoImg.naturalHeight > 0) {
-            const padI = 8;
-            const ratio = Math.min((photoBoxW - padI * 2) / photoImg.naturalWidth, (photoBoxH - padI * 2) / photoImg.naturalHeight);
-            const dw = photoImg.naturalWidth * ratio;
-            const dh = photoImg.naturalHeight * ratio;
-            ctx.drawImage(photoImg, photoX + (photoBoxW - dw) / 2, photoY + photoBoxH - dh - 4, dw, dh);
-          }
-
-          // Identitas & Kontak di kanan foto
-          const idX = photoX + photoBoxW + 26;
-          const idW = padX + contentW - idX - 20;
-          ctx.fillStyle = "#0f172a";
-          ctx.font = `900 ${Math.round(38 * scaleFactor)}px Inter, sans-serif`;
-          ctx.fillText(p.name || "Adi Hamid", idX, heroY + 56);
 
           ctx.fillStyle = "#1d4ed8";
-          ctx.font = `700 ${Math.round(18 * scaleFactor)}px Inter, sans-serif`;
-          ctx.fillText(p.role || "Mahasiswa & Educator", idX, heroY + 86);
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.fillText(label.toUpperCase(), idX + 18, fy + 21);
 
-          const drawInfoRow = (label, val, ry) => {
-            ctx.fillStyle = "#475569";
-            ctx.font = "700 11px 'JetBrains Mono', monospace";
-            ctx.fillText(label.toUpperCase(), idX, ry);
-            ctx.fillStyle = "#0f172a";
-            ctx.font = `600 ${Math.round(15 * scaleFactor)}px Inter, sans-serif`;
-            const lines = wrapLines(ctx, val, idW).slice(0, 2);
-            lines.forEach((l, i) => ctx.fillText(l, idX, ry + 20 + i * 20));
-          };
-
-          drawInfoRow("Alamat", addressText, heroY + 122);
-          drawInfoRow("Kontak & Sosial Media", contactLines.join("  ·  "), heroY + 200);
-
-          // Helper blok beraksen (tidak polos)
-          const fTitle = Math.round(13 * scaleFactor);
-          const fBody = Math.round(15.5 * scaleFactor);
-          const lineStep = Math.round(21.5 * scaleFactor);
-
-          const drawAccentSection = (num, title, items, x, y, w, h, gradA, gradB) => {
-            drawRoundRect(ctx, x, y, w, h, 20);
-            ctx.fillStyle = "rgba(255,255,255,0.95)";
-            ctx.fill();
-            ctx.lineWidth = 1.4;
-            ctx.strokeStyle = "rgba(30, 64, 175, 0.2)";
-            ctx.stroke();
-
-            // Strip aksen kiri
-            const barGrad = ctx.createLinearGradient(x, y, x, y + h);
-            barGrad.addColorStop(0, gradA);
-            barGrad.addColorStop(1, gradB);
-            drawRoundRect(ctx, x, y, 10, h, 10);
-            ctx.fillStyle = barGrad;
-            ctx.fill();
-
-            // Header pill
-            drawRoundRect(ctx, x + 22, y + 14, 34, 24, 7);
-            ctx.fillStyle = barGrad;
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "700 11px 'JetBrains Mono', monospace";
-            ctx.fillText(num, x + 31, y + 30);
-
-            ctx.fillStyle = "#0f172a";
-            ctx.font = `800 ${fTitle + 2}px Inter, sans-serif`;
-            ctx.fillText(title.toUpperCase(), x + 66, y + 31);
-
-            let iy = y + 58;
-            ctx.font = `600 ${fBody}px Inter, sans-serif`;
-            for (const it of items) {
-              const lines = wrapLines(ctx, `• ${it}`, w - 46);
-              for (const l of lines) {
-                if (iy > y + h - 12) return;
-                ctx.fillStyle = "#1e293b";
-                ctx.fillText(l, x + 24, iy);
-                iy += lineStep;
-              }
-              iy += 3;
-            }
-          };
-
-          const gap = 16;
-          const halfW = (contentW - gap) / 2;
-          const qrFooterH = 164;
-          const qrFooterY = H - 38 - qrFooterH;
-          const availBodyH = qrFooterY - (heroY + heroH + gap) - gap;
-
-          const eduH = Math.round(availBodyH * 0.23);
-          const orgH = Math.round(availBodyH * 0.37);
-          const awardH = availBodyH - eduH - orgH - gap * 2;
-
-          let curY = heroY + heroH + gap;
-          drawAccentSection("02", "Pendidikan", eduItems, padX, curY, halfW, eduH, "#1d4ed8", "#0284c7");
-          drawAccentSection("03", "Pengalaman Magang", internItems, padX + halfW + gap, curY, halfW, eduH, "#0284c7", "#4f46e5");
-
-          curY += eduH + gap;
-          drawAccentSection("04", "Pengalaman Organisasi", orgItems, padX, curY, contentW, orgH, "#1e40af", "#6366f1");
-
-          curY += orgH + gap;
-          drawAccentSection("05", "Prestasi / Penghargaan", awardItems, padX, curY, contentW, awardH, "#0f172a", "#1d4ed8");
-
-          // Footer QR/Barcode asli + Link tujuan
-          drawRoundRect(ctx, padX, qrFooterY, contentW, qrFooterH, 22);
-          ctx.fillStyle = "#ffffff";
-          ctx.fill();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = "rgba(29, 78, 216, 0.28)";
-          ctx.stroke();
-
-          const qrSize = 132;
-          const qrX = padX + 22;
-          const qrY = qrFooterY + (qrFooterH - qrSize) / 2;
-          if (qrImg) {
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-            ctx.imageSmoothingEnabled = true;
-          }
-
-          const qTextX = qrX + qrSize + 28;
-          ctx.fillStyle = "#1d4ed8";
-          ctx.font = "700 13px 'JetBrains Mono', monospace";
-          ctx.fillText("SCAN UNTUK BUKA", qTextX, qrFooterY + 66);
           ctx.fillStyle = "#0f172a";
-          ctx.font = "800 26px Inter, sans-serif";
-          ctx.fillText(CV_URL, qTextX, qrFooterY + 106);
-
-          return canvas;
+          ctx.font = "600 15.5px Inter, sans-serif";
+          const lines = wrapLines(ctx, value, idW - 32).slice(0, 2);
+          lines.forEach((l, i) => ctx.fillText(l, idX + 18, fy + 43 + i * 20));
         };
 
-        const canvas = drawScene(1);
+        drawPillField("Alamat Domisili", addressText, heroY + 108, 72, "#1d4ed8");
+        drawPillField("Kontak & Sosial Media", contactLines.join("  ·  "), heroY + 192, 82, "#0284c7");
+
+        // Helper header seksi
+        const gap = 14;
+        const halfW = (contentW - gap) / 2;
+        const qrFooterH = 148;
+        const qrFooterY = H - 34 - qrFooterH;
+
+        const drawSectionShell = (num, title, x, y, w, h, g1, g2) => {
+          drawRoundRect(ctx, x, y, w, h, 22);
+          ctx.fillStyle = "rgba(255,255,255,0.95)";
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
+          ctx.stroke();
+
+          const barGrad = ctx.createLinearGradient(x, y, x + w, y);
+          barGrad.addColorStop(0, g1);
+          barGrad.addColorStop(1, g2);
+          drawRoundRect(ctx, x + 18, y + 14, 34, 24, 7);
+          ctx.fillStyle = barGrad;
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.fillText(num, x + 27, y + 30);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 15px Inter, sans-serif";
+          ctx.fillText(title.toUpperCase(), x + 62, y + 31);
+        };
+
+        let curY = heroY + heroH + gap;
+
+        // 02 Pendidikan & 03 Magang (2 kolom kartu mini berwarna)
+        const row2H = 228;
+        drawSectionShell("02", "Pendidikan", padX, curY, halfW, row2H, "#1d4ed8", "#0284c7");
+        drawSectionShell("03", "Pengalaman Magang", padX + halfW + gap, curY, halfW, row2H, "#0284c7", "#4f46e5");
+
+        const drawMiniTiles = (items, x, y, w, h, tintBg, dotColor) => {
+          const padT = 16;
+          const tileGap = 8;
+          const availH = h - 58 - padT;
+          const tileH = Math.max(30, Math.min(44, (availH - tileGap * (items.length - 1)) / Math.max(1, items.length)));
+          let ty = y + 52;
+          for (const it of items) {
+            if (ty + tileH > y + h - 10) break;
+            drawRoundRect(ctx, x + 16, ty, w - 32, tileH, 11);
+            ctx.fillStyle = tintBg;
+            ctx.fill();
+            ctx.beginPath(); ctx.arc(x + 30, ty + tileH / 2, 4, 0, Math.PI * 2);
+            ctx.fillStyle = dotColor; ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "600 14.5px Inter, sans-serif";
+            const lines = wrapLines(ctx, it, w - 62);
+            ctx.fillText(lines[0] || it, x + 44, ty + tileH / 2 + 5);
+            ty += tileH + tileGap;
+          }
+        };
+
+        drawMiniTiles(eduItems, padX, curY, halfW, row2H, "#eff6ff", "#1d4ed8");
+        drawMiniTiles(internItems, padX + halfW + gap, curY, halfW, row2H, "#f0f9ff", "#0284c7");
+        curY += row2H + gap;
+
+        // 04 Pengalaman Organisasi (Lead cards biru tegas + 2 kolom grid chip)
+        const orgH = 352;
+        drawSectionShell("04", "Pengalaman Organisasi", padX, curY, contentW, orgH, "#1e40af", "#6366f1");
+
+        let oy = curY + 54;
+        if (orgLeads.length) {
+          const leadGap = 14;
+          const leadW = (contentW - 36 - leadGap) / Math.max(1, orgLeads.length);
+          orgLeads.forEach((leadText, idx) => {
+            const lx = padX + 18 + idx * (leadW + leadGap);
+            const lg = ctx.createLinearGradient(lx, oy, lx + leadW, oy + 64);
+            lg.addColorStop(0, "#1d4ed8"); lg.addColorStop(1, "#3730a3");
+            drawRoundRect(ctx, lx, oy, leadW, 64, 14);
+            ctx.fillStyle = lg; ctx.fill();
+            ctx.fillStyle = "#bae6fd";
+            ctx.font = "700 10px 'JetBrains Mono', monospace";
+            ctx.fillText("KETUA UMUM", lx + 14, oy + 22);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 15px Inter, sans-serif";
+            ctx.fillText(wrapLines(ctx, leadText, leadW - 28)[0] || leadText, lx + 14, oy + 46);
+          });
+          oy += 78;
+        }
+
+        const orgCols = 2;
+        const orgGapX = 12;
+        const orgGapY = 10;
+        const orgRows = Math.ceil(orgRest.length / orgCols);
+        const orgColW = (contentW - 36 - orgGapX) / orgCols;
+        const orgTileH = Math.max(38, Math.min(50, (curY + orgH - 16 - oy - orgGapY * (orgRows - 1)) / Math.max(1, orgRows)));
+
+        orgRest.forEach((txt, idx) => {
+          const r = Math.floor(idx / orgCols);
+          const c = idx % orgCols;
+          const tx = padX + 18 + c * (orgColW + orgGapX);
+          const ty = oy + r * (orgTileH + orgGapY);
+          drawRoundRect(ctx, tx, ty, orgColW, orgTileH, 12);
+          ctx.fillStyle = idx % 2 === 0 ? "#eef2ff" : "#f0f9ff";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(59, 130, 246, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = "#1d4ed8";
+          ctx.font = "700 12px 'JetBrains Mono', monospace";
+          ctx.fillText(`0${idx + 1}`, tx + 12, ty + orgTileH / 2 + 4);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "600 14px Inter, sans-serif";
+          ctx.fillText(wrapLines(ctx, txt, orgColW - 48)[0] || txt, tx + 38, ty + orgTileH / 2 + 4);
+        });
+        curY += orgH + gap;
+
+        // 05 Prestasi / Penghargaan (2 kolom kartu bernomor)
+        const awardH = qrFooterY - curY - gap;
+        drawSectionShell("05", "Prestasi / Penghargaan", padX, curY, contentW, awardH, "#0f172a", "#1d4ed8");
+
+        const aCols = 2;
+        const aGapX = 12;
+        const aGapY = 9;
+        const aRows = Math.ceil(awardItems.length / aCols);
+        const aColW = (contentW - 36 - aGapX) / aCols;
+        const aStartY = curY + 54;
+        const aTileH = Math.max(36, Math.min(48, (curY + awardH - 16 - aStartY - aGapY * (aRows - 1)) / Math.max(1, aRows)));
+
+        awardItems.forEach((txt, idx) => {
+          const r = Math.floor(idx / aCols);
+          const c = idx % aCols;
+          const tx = padX + 18 + c * (aColW + aGapX);
+          const ty = aStartY + r * (aTileH + aGapY);
+          if (ty + aTileH > curY + awardH - 10) return;
+          drawRoundRect(ctx, tx, ty, aColW, aTileH, 12);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          drawRoundRect(ctx, tx + 10, ty + 8, 28, aTileH - 16, 8);
+          ctx.fillStyle = "#1d4ed8";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 24, ty + aTileH / 2 + 4);
+          ctx.textAlign = "left";
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "600 13.5px Inter, sans-serif";
+          const lines = wrapLines(ctx, txt, aColW - 56);
+          if (lines.length > 1) {
+            ctx.fillText(lines[0], tx + 46, ty + aTileH / 2 - 2);
+            ctx.fillStyle = "#475569";
+            ctx.font = "500 12.5px Inter, sans-serif";
+            ctx.fillText(lines.slice(1).join(" "), tx + 46, ty + aTileH / 2 + 14);
+          } else {
+            ctx.fillText(lines[0] || txt, tx + 46, ty + aTileH / 2 + 4);
+          }
+        });
+
+        // Footer QR/Barcode asli + Link + Badge
+        drawRoundRect(ctx, padX, qrFooterY, contentW, qrFooterH, 22);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.28)";
+        ctx.stroke();
+
+        const qrSize = 116;
+        const qrX = padX + 20;
+        const qrY = qrFooterY + (qrFooterH - qrSize) / 2;
+        if (qrImg) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+          ctx.imageSmoothingEnabled = true;
+        }
+
+        const qTextX = qrX + qrSize + 24;
+        ctx.fillStyle = "#1d4ed8";
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.fillText("SCAN UNTUK BUKA", qTextX, qrFooterY + 58);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 25px Inter, sans-serif";
+        ctx.fillText(CV_URL, qTextX, qrFooterY + 98);
+
+        drawRoundRect(ctx, W - padX - 210, qrFooterY + 52, 186, 44, 999);
+        const badgeGrad = ctx.createLinearGradient(W - padX - 210, 0, W - padX - 24, 0);
+        badgeGrad.addColorStop(0, "#1d4ed8"); badgeGrad.addColorStop(1, "#0284c7");
+        ctx.fillStyle = badgeGrad; ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("A4 · DIGITAL CV", W - padX - 117, qrFooterY + 79);
+        ctx.textAlign = "left";
+
         const fileName = "CV-Adi-Hamid-A4.png";
         let blob = null, dataUrl = "";
         try {
