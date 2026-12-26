@@ -474,7 +474,7 @@
     };
   </script>
 
-  <!-- Generator CV A4 (PNG) Bersih, Center Title, Nomor Tegas, Foto Kanan Miring, QR Asli -->
+  <!-- Generator CV A4 300 DPI (2480x3508) Foto Tajam Tanpa Potongan Aneh -->
   <script>
     (() => {
       const CV_PASSWORD = "7980";
@@ -503,7 +503,7 @@
         return lines;
       }
 
-      function loadImgSafe(src, timeoutMs = 4500, useCors = true) {
+      function loadImgSafe(src, timeoutMs = 5000, useCors = true) {
         return new Promise((resolve) => {
           if (!src) return resolve(null);
           let done = false;
@@ -550,9 +550,11 @@
         const statusEl = document.getElementById("cv-download-status");
         const p = PROFILE_DATA || {};
 
-        const W = 1240;
-        const H = 1754;
-        const padX = 44;
+        // Resolusi cetak A4 300 DPI (2x lebih tajam dari 1240x1754)
+        const W = 2480;
+        const H = 3508;
+        const s = 2; // faktor skala dari base 1240x1754
+        const padX = 44 * s;
         const contentW = W - padX * 2;
 
         const orgRaw = p.organisasi || [];
@@ -569,15 +571,18 @@
         ].filter(Boolean);
         const addressText = p.fullAddress || "Kecamatan Sukorejo Kabupaten Kendal, Jawa Tengah 51363";
 
-        const photoImg = await loadImgSafe(p.photoUrl || "profile.png", 3500, true);
-        const qrImg = await loadRealQr(CV_URL, 260);
+        const photoSrc = (p.photoUrl || "profile.png");
+        const photoImg = await loadImgSafe(`${photoSrc}${photoSrc.includes("?") ? "&" : "?"}cv_hd=1`, 4500, true);
+        const qrImg = await loadRealQr(CV_URL, 520);
 
         const canvas = document.createElement("canvas");
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
 
-        // Latar bersih biru-indigo lembut (tanpa bentuk/lingkaran liar)
+        // Latar bersih biru-indigo lembut
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
         bgGrad.addColorStop(0, "#e8effa");
         bgGrad.addColorStop(0.5, "#dce7f9");
@@ -585,158 +590,148 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Banner Judul CURRICULUM VITAE (rata tengah, tanpa KENDAL di pojok kanan)
-        const bannerY = 34;
-        const bannerH = 104;
+        // Banner Judul CURRICULUM VITAE (rata tengah)
+        const bannerY = 34 * s;
+        const bannerH = 104 * s;
         const bannerGrad = ctx.createLinearGradient(padX, bannerY, W - padX, bannerY + bannerH);
         bannerGrad.addColorStop(0, "#0f172a");
         bannerGrad.addColorStop(0.55, "#1d4ed8");
         bannerGrad.addColorStop(1, "#0284c7");
-        drawRoundRect(ctx, padX, bannerY, contentW, bannerH, 22);
+        drawRoundRect(ctx, padX, bannerY, contentW, bannerH, 22 * s);
         ctx.fillStyle = bannerGrad;
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 46px Inter, sans-serif";
+        ctx.font = `900 ${46 * s}px Inter, sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillText("CURRICULUM VITAE", W / 2, bannerY + 69);
+        ctx.fillText("CURRICULUM VITAE", W / 2, bannerY + 69 * s);
         ctx.textAlign = "left";
 
-        // Hero: Identitas di KIRI, Foto di KANAN (dengan bidang miring)
-        const heroY = bannerY + bannerH + 14;
-        const heroH = 290;
-        drawRoundRect(ctx, padX, heroY, contentW, heroH, 24);
-        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        // Hero: Identitas di KIRI, Foto di KANAN (bingkai bersih tanpa poligon menabrak wajah)
+        const heroY = bannerY + bannerH + 14 * s;
+        const heroH = 290 * s;
+        drawRoundRect(ctx, padX, heroY, contentW, heroH, 24 * s);
+        ctx.fillStyle = "rgba(255,255,255,0.97)";
         ctx.fill();
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.6 * s;
         ctx.strokeStyle = "rgba(29, 78, 216, 0.25)";
         ctx.stroke();
 
-        const photoW = 228;
-        const photoH = heroH - 24;
-        const photoX = padX + contentW - photoW - 14;
-        const photoY = heroY + 12;
+        const photoW = 228 * s;
+        const photoH = heroH - 24 * s;
+        const photoX = padX + contentW - photoW - 14 * s;
+        const photoY = heroY + 12 * s;
 
-        drawRoundRect(ctx, photoX, photoY, photoW, photoH, 20);
+        drawRoundRect(ctx, photoX, photoY, photoW, photoH, 20 * s);
         const pGrad = ctx.createLinearGradient(photoX, photoY, photoX, photoY + photoH);
-        pGrad.addColorStop(0, "#e0f2fe");
-        pGrad.addColorStop(0.65, "#dbeafe");
-        pGrad.addColorStop(1, "#e0e7ff");
+        pGrad.addColorStop(0, "#f0f9ff");
+        pGrad.addColorStop(1, "#dbeafe");
         ctx.fillStyle = pGrad;
         ctx.fill();
 
-        const polyY = photoY + photoH * 0.62;
-        ctx.beginPath();
-        ctx.moveTo(photoX, polyY + 26);
-        ctx.lineTo(photoX + photoW, polyY);
-        ctx.lineTo(photoX + photoW, photoY + photoH);
-        ctx.lineTo(photoX, photoY + photoH);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(29, 78, 216, 0.16)";
-        ctx.fill();
-        ctx.strokeStyle = "#64748b";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
         if (photoImg && photoImg.naturalWidth > 0 && photoImg.naturalHeight > 0) {
-          const padI = 8;
+          ctx.save();
+          drawRoundRect(ctx, photoX, photoY, photoW, photoH, 20 * s);
+          ctx.clip();
+          const padI = 6 * s;
           const ratio = Math.min((photoW - padI * 2) / photoImg.naturalWidth, (photoH - padI * 2) / photoImg.naturalHeight);
           const dw = photoImg.naturalWidth * ratio;
           const dh = photoImg.naturalHeight * ratio;
-          ctx.drawImage(photoImg, photoX + (photoW - dw) / 2, photoY + photoH - dh - 4, dw, dh);
+          ctx.drawImage(photoImg, photoX + (photoW - dw) / 2, photoY + photoH - dh - 2 * s, dw, dh);
+          ctx.restore();
         }
+        drawRoundRect(ctx, photoX, photoY, photoW, photoH, 20 * s);
+        ctx.lineWidth = 1.5 * s;
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.28)";
+        ctx.stroke();
 
-        const idX = padX + 26;
-        const idW = photoX - idX - 24;
+        // Identitas di kiri (tanpa tulisan "Mahasiswa & Educator")
+        const idX = padX + 26 * s;
+        const idW = photoX - idX - 24 * s;
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "900 40px Inter, sans-serif";
-        ctx.fillText(p.name || "Adi Hamid", idX, heroY + 58);
-
-        ctx.fillStyle = "#1d4ed8";
-        ctx.font = "700 19px Inter, sans-serif";
-        ctx.fillText(p.role || "Mahasiswa & Educator", idX, heroY + 88);
+        ctx.font = `900 ${46 * s}px Inter, sans-serif`;
+        ctx.fillText(p.name || "Adi Hamid", idX, heroY + 72 * s);
 
         const drawPillField = (label, value, fy, fh, accentColor) => {
-          drawRoundRect(ctx, idX, fy, idW, fh, 14);
+          drawRoundRect(ctx, idX, fy, idW, fh, 14 * s);
           ctx.fillStyle = "#f8fafc";
           ctx.fill();
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.2 * s;
           ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
           ctx.stroke();
 
-          drawRoundRect(ctx, idX, fy, 6, fh, 6);
+          drawRoundRect(ctx, idX, fy, 6 * s, fh, 6 * s);
           ctx.fillStyle = accentColor;
           ctx.fill();
 
           ctx.fillStyle = "#1d4ed8";
-          ctx.font = "800 11px Inter, sans-serif";
-          ctx.fillText(label.toUpperCase(), idX + 18, fy + 21);
+          ctx.font = `800 ${11.5 * s}px Inter, sans-serif`;
+          ctx.fillText(label.toUpperCase(), idX + 18 * s, fy + 23 * s);
 
           ctx.fillStyle = "#0f172a";
-          ctx.font = "600 15.5px Inter, sans-serif";
-          const lines = wrapLines(ctx, value, idW - 32).slice(0, 2);
-          lines.forEach((l, i) => ctx.fillText(l, idX + 18, fy + 43 + i * 20));
+          ctx.font = `600 ${16 * s}px Inter, sans-serif`;
+          const lines = wrapLines(ctx, value, idW - 32 * s).slice(0, 2);
+          lines.forEach((l, i) => ctx.fillText(l, idX + 18 * s, fy + 48 * s + i * 22 * s));
         };
 
-        drawPillField("Alamat Domisili", addressText, heroY + 108, 72, "#1d4ed8");
-        drawPillField("Kontak & Sosial Media", contactLines.join("  ·  "), heroY + 192, 82, "#0284c7");
+        drawPillField("Alamat Domisili", addressText, heroY + 104 * s, 76 * s, "#1d4ed8");
+        drawPillField("Kontak & Sosial Media", contactLines.join("  ·  "), heroY + 192 * s, 84 * s, "#0284c7");
 
-        const gap = 14;
+        const gap = 14 * s;
         const halfW = (contentW - gap) / 2;
-        const qrFooterH = 148;
-        const qrFooterY = H - 34 - qrFooterH;
+        const qrFooterH = 148 * s;
+        const qrFooterY = H - 34 * s - qrFooterH;
 
-        // Nomor besar & tegas memakai Inter (angka 0 bersih tanpa garis diagonal)
         const drawSectionShell = (num, title, x, y, w, h, g1, g2) => {
-          drawRoundRect(ctx, x, y, w, h, 22);
-          ctx.fillStyle = "rgba(255,255,255,0.96)";
+          drawRoundRect(ctx, x, y, w, h, 22 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.97)";
           ctx.fill();
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.5 * s;
           ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
           ctx.stroke();
 
           const barGrad = ctx.createLinearGradient(x, y, x + w, y);
           barGrad.addColorStop(0, g1);
           barGrad.addColorStop(1, g2);
-          drawRoundRect(ctx, x + 16, y + 12, 48, 34, 10);
+          drawRoundRect(ctx, x + 16 * s, y + 12 * s, 48 * s, 34 * s, 10 * s);
           ctx.fillStyle = barGrad;
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = "900 20px Inter, sans-serif";
+          ctx.font = `900 ${20 * s}px Inter, sans-serif`;
           ctx.textAlign = "center";
-          ctx.fillText(num, x + 40, y + 36);
+          ctx.fillText(num, x + 40 * s, y + 36 * s);
           ctx.textAlign = "left";
 
           ctx.fillStyle = "#0f172a";
-          ctx.font = "800 17px Inter, sans-serif";
-          ctx.fillText(title.toUpperCase(), x + 76, y + 35);
+          ctx.font = `800 ${17 * s}px Inter, sans-serif`;
+          ctx.fillText(title.toUpperCase(), x + 76 * s, y + 35 * s);
         };
 
         let curY = heroY + heroH + gap;
 
         // 02 Pendidikan & 03 Magang
-        const row2H = 228;
+        const row2H = 228 * s;
         drawSectionShell("02", "Pendidikan", padX, curY, halfW, row2H, "#1d4ed8", "#0284c7");
         drawSectionShell("03", "Pengalaman Magang", padX + halfW + gap, curY, halfW, row2H, "#0284c7", "#4f46e5");
 
         const drawMiniTiles = (items, x, y, w, h, tintBg, dotColor) => {
-          const padT = 16;
-          const tileGap = 8;
-          const availH = h - 62 - padT;
-          const tileH = Math.max(30, Math.min(44, (availH - tileGap * (items.length - 1)) / Math.max(1, items.length)));
-          let ty = y + 56;
+          const padT = 16 * s;
+          const tileGap = 8 * s;
+          const availH = h - 62 * s - padT;
+          const tileH = Math.max(30 * s, Math.min(44 * s, (availH - tileGap * (items.length - 1)) / Math.max(1, items.length)));
+          let ty = y + 56 * s;
           for (const it of items) {
-            if (ty + tileH > y + h - 10) break;
-            drawRoundRect(ctx, x + 16, ty, w - 32, tileH, 11);
+            if (ty + tileH > y + h - 10 * s) break;
+            drawRoundRect(ctx, x + 16 * s, ty, w - 32 * s, tileH, 11 * s);
             ctx.fillStyle = tintBg;
             ctx.fill();
-            ctx.beginPath(); ctx.arc(x + 30, ty + tileH / 2, 4, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(x + 30 * s, ty + tileH / 2, 4 * s, 0, Math.PI * 2);
             ctx.fillStyle = dotColor; ctx.fill();
             ctx.fillStyle = "#0f172a";
-            ctx.font = "600 14.5px Inter, sans-serif";
-            const lines = wrapLines(ctx, it, w - 62);
-            ctx.fillText(lines[0] || it, x + 44, ty + tileH / 2 + 5);
+            ctx.font = `600 ${14.5 * s}px Inter, sans-serif`;
+            const lines = wrapLines(ctx, it, w - 62 * s);
+            ctx.fillText(lines[0] || it, x + 44 * s, ty + tileH / 2 + 5 * s);
             ty += tileH + tileGap;
           }
         };
@@ -746,53 +741,53 @@
         curY += row2H + gap;
 
         // 04 Pengalaman Organisasi
-        const orgH = 352;
+        const orgH = 352 * s;
         drawSectionShell("04", "Pengalaman Organisasi", padX, curY, contentW, orgH, "#1e40af", "#6366f1");
 
-        let oy = curY + 58;
+        let oy = curY + 58 * s;
         if (orgLeads.length) {
-          const leadGap = 14;
-          const leadW = (contentW - 36 - leadGap) / Math.max(1, orgLeads.length);
+          const leadGap = 14 * s;
+          const leadW = (contentW - 36 * s - leadGap) / Math.max(1, orgLeads.length);
           orgLeads.forEach((leadText, idx) => {
-            const lx = padX + 18 + idx * (leadW + leadGap);
-            const lg = ctx.createLinearGradient(lx, oy, lx + leadW, oy + 64);
+            const lx = padX + 18 * s + idx * (leadW + leadGap);
+            const lg = ctx.createLinearGradient(lx, oy, lx + leadW, oy + 64 * s);
             lg.addColorStop(0, "#1d4ed8"); lg.addColorStop(1, "#3730a3");
-            drawRoundRect(ctx, lx, oy, leadW, 64, 14);
+            drawRoundRect(ctx, lx, oy, leadW, 64 * s, 14 * s);
             ctx.fillStyle = lg; ctx.fill();
             ctx.fillStyle = "#bae6fd";
-            ctx.font = "800 10px Inter, sans-serif";
-            ctx.fillText("KETUA UMUM", lx + 14, oy + 22);
+            ctx.font = `800 ${10 * s}px Inter, sans-serif`;
+            ctx.fillText("KETUA UMUM", lx + 14 * s, oy + 22 * s);
             ctx.fillStyle = "#ffffff";
-            ctx.font = "800 15px Inter, sans-serif";
-            ctx.fillText(wrapLines(ctx, leadText, leadW - 28)[0] || leadText, lx + 14, oy + 46);
+            ctx.font = `800 ${15 * s}px Inter, sans-serif`;
+            ctx.fillText(wrapLines(ctx, leadText, leadW - 28 * s)[0] || leadText, lx + 14 * s, oy + 46 * s);
           });
-          oy += 78;
+          oy += 78 * s;
         }
 
         const orgCols = 2;
-        const orgGapX = 12;
-        const orgGapY = 10;
+        const orgGapX = 12 * s;
+        const orgGapY = 10 * s;
         const orgRows = Math.ceil(orgRest.length / orgCols);
-        const orgColW = (contentW - 36 - orgGapX) / orgCols;
-        const orgTileH = Math.max(38, Math.min(50, (curY + orgH - 16 - oy - orgGapY * (orgRows - 1)) / Math.max(1, orgRows)));
+        const orgColW = (contentW - 36 * s - orgGapX) / orgCols;
+        const orgTileH = Math.max(38 * s, Math.min(50 * s, (curY + orgH - 16 * s - oy - orgGapY * (orgRows - 1)) / Math.max(1, orgRows)));
 
         orgRest.forEach((txt, idx) => {
           const r = Math.floor(idx / orgCols);
           const c = idx % orgCols;
-          const tx = padX + 18 + c * (orgColW + orgGapX);
+          const tx = padX + 18 * s + c * (orgColW + orgGapX);
           const ty = oy + r * (orgTileH + orgGapY);
-          drawRoundRect(ctx, tx, ty, orgColW, orgTileH, 12);
+          drawRoundRect(ctx, tx, ty, orgColW, orgTileH, 12 * s);
           ctx.fillStyle = idx % 2 === 0 ? "#eef2ff" : "#f0f9ff";
           ctx.fill();
           ctx.strokeStyle = "rgba(59, 130, 246, 0.22)";
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 1 * s;
           ctx.stroke();
           ctx.fillStyle = "#1d4ed8";
-          ctx.font = "800 13px Inter, sans-serif";
-          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 12, ty + orgTileH / 2 + 4);
+          ctx.font = `800 ${13 * s}px Inter, sans-serif`;
+          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 12 * s, ty + orgTileH / 2 + 4 * s);
           ctx.fillStyle = "#0f172a";
-          ctx.font = "600 14px Inter, sans-serif";
-          ctx.fillText(wrapLines(ctx, txt, orgColW - 48)[0] || txt, tx + 38, ty + orgTileH / 2 + 4);
+          ctx.font = `600 ${14 * s}px Inter, sans-serif`;
+          ctx.fillText(wrapLines(ctx, txt, orgColW - 48 * s)[0] || txt, tx + 38 * s, ty + orgTileH / 2 + 4 * s);
         });
         curY += orgH + gap;
 
@@ -801,72 +796,73 @@
         drawSectionShell("05", "Prestasi / Penghargaan", padX, curY, contentW, awardH, "#0f172a", "#1d4ed8");
 
         const aCols = 2;
-        const aGapX = 12;
-        const aGapY = 9;
+        const aGapX = 12 * s;
+        const aGapY = 9 * s;
         const aRows = Math.ceil(awardItems.length / aCols);
-        const aColW = (contentW - 36 - aGapX) / aCols;
-        const aStartY = curY + 58;
-        const aTileH = Math.max(36, Math.min(48, (curY + awardH - 16 - aStartY - aGapY * (aRows - 1)) / Math.max(1, aRows)));
+        const aColW = (contentW - 36 * s - aGapX) / aCols;
+        const aStartY = curY + 58 * s;
+        const aTileH = Math.max(36 * s, Math.min(48 * s, (curY + awardH - 16 * s - aStartY - aGapY * (aRows - 1)) / Math.max(1, aRows)));
 
         awardItems.forEach((txt, idx) => {
           const r = Math.floor(idx / aCols);
           const c = idx % aCols;
-          const tx = padX + 18 + c * (aColW + aGapX);
+          const tx = padX + 18 * s + c * (aColW + aGapX);
           const ty = aStartY + r * (aTileH + aGapY);
-          if (ty + aTileH > curY + awardH - 10) return;
-          drawRoundRect(ctx, tx, ty, aColW, aTileH, 12);
+          if (ty + aTileH > curY + awardH - 10 * s) return;
+          drawRoundRect(ctx, tx, ty, aColW, aTileH, 12 * s);
           ctx.fillStyle = "#f8fafc";
           ctx.fill();
           ctx.strokeStyle = "rgba(15, 23, 42, 0.12)";
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 1 * s;
           ctx.stroke();
 
-          drawRoundRect(ctx, tx + 10, ty + 8, 30, aTileH - 16, 8);
+          drawRoundRect(ctx, tx + 10 * s, ty + 8 * s, 30 * s, aTileH - 16 * s, 8 * s);
           ctx.fillStyle = "#1d4ed8";
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = "800 13px Inter, sans-serif";
+          ctx.font = `800 ${13 * s}px Inter, sans-serif`;
           ctx.textAlign = "center";
-          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 25, ty + aTileH / 2 + 4);
+          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 25 * s, ty + aTileH / 2 + 4 * s);
           ctx.textAlign = "left";
 
           ctx.fillStyle = "#0f172a";
-          ctx.font = "600 13.5px Inter, sans-serif";
-          const lines = wrapLines(ctx, txt, aColW - 58);
+          ctx.font = `600 ${13.5 * s}px Inter, sans-serif`;
+          const lines = wrapLines(ctx, txt, aColW - 58 * s);
           if (lines.length > 1) {
-            ctx.fillText(lines[0], tx + 48, ty + aTileH / 2 - 2);
+            ctx.fillText(lines[0], tx + 48 * s, ty + aTileH / 2 - 2 * s);
             ctx.fillStyle = "#475569";
-            ctx.font = "500 12.5px Inter, sans-serif";
-            ctx.fillText(lines.slice(1).join(" "), tx + 48, ty + aTileH / 2 + 14);
+            ctx.font = `500 ${12.5 * s}px Inter, sans-serif`;
+            ctx.fillText(lines.slice(1).join(" "), tx + 48 * s, ty + aTileH / 2 + 14 * s);
           } else {
-            ctx.fillText(lines[0] || txt, tx + 48, ty + aTileH / 2 + 4);
+            ctx.fillText(lines[0] || txt, tx + 48 * s, ty + aTileH / 2 + 4 * s);
           }
         });
 
-        // Footer QR asli + Link (tanpa badge A4 · DIGITAL CV)
-        drawRoundRect(ctx, padX, qrFooterY, contentW, qrFooterH, 22);
+        // Footer QR asli + Link
+        drawRoundRect(ctx, padX, qrFooterY, contentW, qrFooterH, 22 * s);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.6 * s;
         ctx.strokeStyle = "rgba(29, 78, 216, 0.28)";
         ctx.stroke();
 
-        const qrSize = 116;
-        const qrX = padX + 20;
+        const qrSize = 116 * s;
+        const qrX = padX + 20 * s;
         const qrY = qrFooterY + (qrFooterH - qrSize) / 2;
         if (qrImg) {
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
           ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
         }
 
-        const qTextX = qrX + qrSize + 24;
+        const qTextX = qrX + qrSize + 24 * s;
         ctx.fillStyle = "#1d4ed8";
-        ctx.font = "800 12px Inter, sans-serif";
-        ctx.fillText("SCAN UNTUK BUKA", qTextX, qrFooterY + 58);
+        ctx.font = `800 ${12 * s}px Inter, sans-serif`;
+        ctx.fillText("SCAN UNTUK BUKA", qTextX, qrFooterY + 58 * s);
         ctx.fillStyle = "#0f172a";
-        ctx.font = "800 25px Inter, sans-serif";
-        ctx.fillText(CV_URL, qTextX, qrFooterY + 98);
+        ctx.font = `800 ${25 * s}px Inter, sans-serif`;
+        ctx.fillText(CV_URL, qTextX, qrFooterY + 98 * s);
 
         const fileName = "CV-Adi-Hamid-A4.png";
         let blob = null, dataUrl = "";
@@ -900,7 +896,7 @@
           previewModal.classList.add("flex");
         }
         if (statusEl) {
-          statusEl.textContent = "CV A4 (PNG) siap / diunduh.";
+          statusEl.textContent = "CV A4 300 DPI (PNG) siap / diunduh.";
           setTimeout(() => { statusEl.textContent = ""; }, 2800);
         }
       }
