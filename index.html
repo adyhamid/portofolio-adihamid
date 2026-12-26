@@ -48,7 +48,7 @@
       transition: width 0.1s linear;
     }
 
-    /* Latar Belakang Blur Glass Berkarakter (Gerak Terasa & Elegan) */
+    /* Latar Belakang Blur Glass Berkarakter (Tanpa Grid Kotak-Kotak) */
     .aurora-glass-bg {
       position: fixed;
       inset: 0;
@@ -93,16 +93,6 @@
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(45, 212, 191, 0.2), rgba(129, 140, 248, 0.22));
       animation: paneOrbitC 19s ease-in-out infinite alternate;
-    }
-    .glass-grain {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(30, 64, 175, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 64, 175, 0.055) 1px, transparent 1px);
-      background-size: 36px 36px;
-      transform: translate3d(0, calc(var(--scroll-y) * -0.06), 0);
-      mask-image: radial-gradient(circle at 50% 40%, #000 40%, transparent 92%);
     }
 
     @keyframes paneOrbitA {
@@ -153,7 +143,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .glass-pane, .glass-grain { animation: none !important; transform: none !important; }
+      .glass-pane { animation: none !important; transform: none !important; }
       .reveal-rise, .reveal-text { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
 
@@ -290,12 +280,11 @@
 
   <div id="scroll-ruler" aria-hidden="true"></div>
 
-  <!-- Blur Glass Aurora Background -->
+  <!-- Blur Glass Aurora Background (Tanpa Grid Kotak-Kotak) -->
   <div class="aurora-glass-bg" aria-hidden="true">
     <div class="glass-pane glass-pane-a"></div>
     <div class="glass-pane glass-pane-b"></div>
     <div class="glass-pane glass-pane-c"></div>
-    <div class="glass-grain"></div>
   </div>
 
   <!-- Top Live Clock Bar -->
