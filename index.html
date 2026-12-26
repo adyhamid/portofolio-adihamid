@@ -27,6 +27,15 @@
     }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
 
+    /* Anak panah link tipis & seragam lintas HP/laptop */
+    .link-arrow-thin {
+      width: 0.95em;
+      height: 0.95em;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -0.1em;
+    }
+
     /* Scroll Progress Ruler */
     #scroll-ruler {
       position: fixed;
@@ -345,7 +354,10 @@
           </a>
           <a href="portofolio.html" class="ag-btn inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-[11px] font-semibold text-blue-950 hover:bg-white sm:px-5 sm:py-2.5 sm:text-sm">
             <span>Portofolio</span>
-            <span aria-hidden="true">↗</span>
+            <svg class="link-arrow-thin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
           </a>
         </div>
       </div>
@@ -509,8 +521,12 @@
               <span class="font-medium">Buka Google Maps</span>
               <span class="text-blue-200/80">Upload maps-sukorejo.png di root repo</span>
             </div>
-            <span class="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-blue-950">
-              Buka Maps ↗
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-blue-950">
+              <span>Buka Maps</span>
+              <svg class="link-arrow-thin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
             </span>
           </a>
         </div>
@@ -851,12 +867,19 @@
         }).join("");
       }
 
+      const thinArrowSvg = `
+        <svg class="link-arrow-thin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7" />
+          <path d="M8 7h9v9" />
+        </svg>
+      `;
+
       const contactLinks = document.getElementById("contact-links");
       if (contactLinks) {
         contactLinks.innerHTML = p.links.map(l => `
           <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="ag-btn inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-blue-950 hover:bg-blue-50">
             <span>${l.label}</span>
-            <span>↗</span>
+            ${thinArrowSvg}
           </a>
         `).join("");
       }
@@ -889,7 +912,6 @@
       updateScrollMotion();
       window.addEventListener("scroll", updateScrollMotion, { passive: true });
 
-      // Animasi naik saat scroll ke bawah; saat scroll ke atas tetap tampil tanpa reset/animasi ulang
       const targets = Array.from(document.querySelectorAll(".reveal-rise, .reveal-text"));
       targets.forEach((el, idx) => {
         const delay = Math.min((idx % 4) * 40, 140);
@@ -902,7 +924,6 @@
             if (entry.isIntersecting) {
               entry.target.classList.add("is-visible");
             } else if (isScrollingDown && entry.boundingClientRect.top > 0) {
-              // Hanya reset elemen yang berada di bawah viewport saat mengulang scroll ke bawah
               entry.target.classList.remove("is-visible");
             }
           });
