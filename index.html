@@ -621,10 +621,11 @@
         ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
         ctx.stroke();
 
-        const photoW = 266 * s;
-        const photoH = heroH - 16 * s;
-        const photoX = padX + contentW - photoW - 12 * s;
-        const photoY = heroY + 8 * s;
+        // Kotak biru tetap ukuran semula; foto di dalamnya diperbesar (zoom-in) agar bagian putih/miring foto terpotong keluar bingkai
+        const photoW = 248 * s;
+        const photoH = heroH - 20 * s;
+        const photoX = padX + contentW - photoW - 14 * s;
+        const photoY = heroY + 10 * s;
 
         drawRoundRect(ctx, photoX, photoY, photoW, photoH, 18 * s);
         const photoBg = ctx.createLinearGradient(photoX, photoY, photoX, photoY + photoH);
@@ -641,16 +642,18 @@
           ctx.save();
           drawRoundRect(ctx, photoX, photoY, photoW, photoH, 18 * s);
           ctx.clip();
-          const padPhoto = 4 * s;
-          const ratio = Math.min((photoW - padPhoto * 2) / photoImg.naturalWidth, (photoH - padPhoto * 2) / photoImg.naturalHeight);
-          const dw = photoImg.naturalWidth * ratio;
-          const dh = photoImg.naturalHeight * ratio;
-          ctx.drawImage(photoImg, photoX + (photoW - dw) / 2, photoY + photoH - dh, dw, dh);
+          const zoom = 1.24;
+          const baseRatio = Math.max(photoW / photoImg.naturalWidth, photoH / photoImg.naturalHeight);
+          const dw = photoImg.naturalWidth * baseRatio * zoom;
+          const dh = photoImg.naturalHeight * baseRatio * zoom;
+          const dx = photoX + (photoW - dw) / 2;
+          const dy = photoY + photoH - dh + 18 * s;
+          ctx.drawImage(photoImg, dx, dy, dw, dh);
           ctx.restore();
         }
 
         const idX = padX + 26 * s;
-        const idW = photoX - idX - 22 * s;
+        const idW = photoX - idX - 24 * s;
 
         ctx.fillStyle = "#0f172a";
         ctx.font = `900 ${44 * s}px Inter, sans-serif`;
