@@ -474,7 +474,7 @@
     };
   </script>
 
-  <!-- Generator CV A4 300 DPI (2480x3508) — Diperbarui sesuai revisi -->
+  <!-- Generator CV A4 300 DPI (2480x3508) — Tema Biru-Indigo-Sky Senada Web -->
   <script>
     (() => {
       const CV_PASSWORD = "7980";
@@ -488,6 +488,14 @@
         ctx.arcTo(x, y + h, x, y, r);
         ctx.arcTo(x, y, x + w, y, r);
         ctx.closePath();
+      }
+
+      function makeThemeGrad(ctx, x, y, w, h) {
+        const g = ctx.createLinearGradient(x, y, x + w, y + h);
+        g.addColorStop(0, "#1d4ed8");
+        g.addColorStop(0.55, "#0284c7");
+        g.addColorStop(1, "#4f46e5");
+        return g;
       }
 
       function wrapLines(ctx, text, maxWidth) {
@@ -582,40 +590,65 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
-        ctx.fillStyle = "#f1f5f9";
+        // Latar tema biru-indigo-sky
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, "#eaf0f9");
+        bgGrad.addColorStop(0.55, "#e0e9f7");
+        bgGrad.addColorStop(1, "#e6ebfa");
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
+        // Pembungkus judul CURRICULUM VITAE sesuai tema
         const bannerY = 34 * s;
-        const bannerH = 92 * s;
-        drawRoundRect(ctx, padX, bannerY, contentW, bannerH, 18 * s);
-        ctx.fillStyle = "#0f172a";
+        const bannerH = 96 * s;
+        drawRoundRect(ctx, padX, bannerY, contentW, bannerH, 20 * s);
+        ctx.fillStyle = makeThemeGrad(ctx, padX, bannerY, contentW, bannerH);
         ctx.fill();
+        ctx.lineWidth = 1.6 * s;
+        ctx.strokeStyle = "rgba(191, 219, 254, 0.7)";
+        ctx.stroke();
 
         ctx.fillStyle = "#ffffff";
         ctx.font = `900 ${42 * s}px Inter, sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillText("CURRICULUM VITAE", W / 2, bannerY + 61 * s);
+        ctx.fillText("CURRICULUM VITAE", W / 2, bannerY + 63 * s);
         ctx.textAlign = "left";
 
+        // Hero: Identitas di KIRI, Foto di KANAN dengan background tema rata (tanpa potongan putih miring)
         const heroY = bannerY + bannerH + gap;
         const heroH = 290 * s;
         drawRoundRect(ctx, padX, heroY, contentW, heroH, 22 * s);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "rgba(255,255,255,0.94)";
         ctx.fill();
-        ctx.lineWidth = 1.4 * s;
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.5 * s;
+        ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
         ctx.stroke();
 
         const photoW = 248 * s;
-        const photoH = heroH - 12 * s;
-        const photoX = padX + contentW - photoW - 18 * s;
-        const photoY = heroY + 6 * s;
+        const photoH = heroH - 20 * s;
+        const photoX = padX + contentW - photoW - 14 * s;
+        const photoY = heroY + 10 * s;
+
+        drawRoundRect(ctx, photoX, photoY, photoW, photoH, 18 * s);
+        const photoBg = ctx.createLinearGradient(photoX, photoY, photoX, photoY + photoH);
+        photoBg.addColorStop(0, "#eff6ff");
+        photoBg.addColorStop(0.55, "#dbeafe");
+        photoBg.addColorStop(1, "#e0e7ff");
+        ctx.fillStyle = photoBg;
+        ctx.fill();
+        ctx.lineWidth = 1.4 * s;
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.24)";
+        ctx.stroke();
 
         if (photoImg && photoImg.naturalWidth > 0 && photoImg.naturalHeight > 0) {
+          ctx.save();
+          drawRoundRect(ctx, photoX, photoY, photoW, photoH, 18 * s);
+          ctx.clip();
           const ratio = Math.min(photoW / photoImg.naturalWidth, photoH / photoImg.naturalHeight);
           const dw = photoImg.naturalWidth * ratio;
           const dh = photoImg.naturalHeight * ratio;
           ctx.drawImage(photoImg, photoX + (photoW - dw) / 2, photoY + photoH - dh, dw, dh);
+          ctx.restore();
         }
 
         const idX = padX + 26 * s;
@@ -631,7 +664,7 @@
         ctx.fillStyle = "#f8fafc";
         ctx.fill();
         ctx.lineWidth = 1.2 * s;
-        ctx.strokeStyle = "#e2e8f0";
+        ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
         ctx.stroke();
 
         ctx.fillStyle = "#1d4ed8";
@@ -649,14 +682,14 @@
         ctx.fillStyle = "#f8fafc";
         ctx.fill();
         ctx.lineWidth = 1.2 * s;
-        ctx.strokeStyle = "#e2e8f0";
+        ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
         ctx.stroke();
 
         const colMidX = idX + idW / 2;
         ctx.beginPath();
         ctx.moveTo(colMidX, cBoxY + 14 * s);
         ctx.lineTo(colMidX, cBoxY + cBoxH - 14 * s);
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeStyle = "rgba(30, 64, 175, 0.2)";
         ctx.lineWidth = 1.2 * s;
         ctx.stroke();
 
@@ -681,14 +714,14 @@
 
         const drawSectionShell = (num, title, x, y, w, h) => {
           drawRoundRect(ctx, x, y, w, h, 20 * s);
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = "rgba(255,255,255,0.94)";
           ctx.fill();
-          ctx.lineWidth = 1.4 * s;
-          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.5 * s;
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.2)";
           ctx.stroke();
 
           drawRoundRect(ctx, x + 16 * s, y + 12 * s, 44 * s, 32 * s, 9 * s);
-          ctx.fillStyle = "#0f172a";
+          ctx.fillStyle = makeThemeGrad(ctx, x + 16 * s, y + 12 * s, 44 * s, 32 * s);
           ctx.fill();
           ctx.fillStyle = "#ffffff";
           ctx.font = `800 ${18 * s}px Inter, sans-serif`;
@@ -742,7 +775,7 @@
           ctx.fillStyle = "#f8fafc";
           ctx.fill();
           ctx.lineWidth = 1.1 * s;
-          ctx.strokeStyle = "#e2e8f0";
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
           ctx.stroke();
 
           ctx.fillStyle = "#1d4ed8";
@@ -772,8 +805,9 @@
           orgLeads.forEach((leadText, idx) => {
             const lx = padX + 16 * s + idx * (leadW + leadGap);
             drawRoundRect(ctx, lx, oy, leadW, 58 * s, 12 * s);
-            ctx.fillStyle = "#1d4ed8"; ctx.fill();
-            ctx.fillStyle = "#bfdbfe";
+            ctx.fillStyle = makeThemeGrad(ctx, lx, oy, leadW, 58 * s);
+            ctx.fill();
+            ctx.fillStyle = "#e0f2fe";
             ctx.font = `800 ${10 * s}px Inter, sans-serif`;
             ctx.fillText("KETUA UMUM", lx + 14 * s, oy + 20 * s);
             ctx.fillStyle = "#ffffff";
@@ -798,15 +832,22 @@
           drawRoundRect(ctx, tx, ty, orgColW, orgTileH, 10 * s);
           ctx.fillStyle = "#f8fafc";
           ctx.fill();
-          ctx.strokeStyle = "#e2e8f0";
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
           ctx.lineWidth = 1 * s;
           ctx.stroke();
-          ctx.fillStyle = "#1d4ed8";
-          ctx.font = `800 ${12.5 * s}px Inter, sans-serif`;
-          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 12 * s, ty + orgTileH / 2 + 4 * s);
+
+          drawRoundRect(ctx, tx + 9 * s, ty + 6 * s, 28 * s, orgTileH - 12 * s, 7 * s);
+          ctx.fillStyle = makeThemeGrad(ctx, tx + 9 * s, ty + 6 * s, 28 * s, orgTileH - 12 * s);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 ${11.5 * s}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(String(idx + 1).padStart(2, "0"), tx + 23 * s, ty + orgTileH / 2 + 4 * s);
+          ctx.textAlign = "left";
+
           ctx.fillStyle = "#0f172a";
           ctx.font = `600 ${13.5 * s}px Inter, sans-serif`;
-          ctx.fillText(wrapLines(ctx, txt, orgColW - 46 * s)[0] || txt, tx + 36 * s, ty + orgTileH / 2 + 4 * s);
+          ctx.fillText(wrapLines(ctx, txt, orgColW - 52 * s)[0] || txt, tx + 45 * s, ty + orgTileH / 2 + 4 * s);
         });
         curY += orgH + gap;
 
@@ -830,12 +871,12 @@
           drawRoundRect(ctx, tx, ty, aColW, aTileH, 10 * s);
           ctx.fillStyle = "#f8fafc";
           ctx.fill();
-          ctx.strokeStyle = "#e2e8f0";
+          ctx.strokeStyle = "rgba(30, 64, 175, 0.16)";
           ctx.lineWidth = 1 * s;
           ctx.stroke();
 
           drawRoundRect(ctx, tx + 9 * s, ty + 7 * s, 28 * s, aTileH - 14 * s, 7 * s);
-          ctx.fillStyle = "#0f172a";
+          ctx.fillStyle = makeThemeGrad(ctx, tx + 9 * s, ty + 7 * s, 28 * s, aTileH - 14 * s);
           ctx.fill();
           ctx.fillStyle = "#ffffff";
           ctx.font = `800 ${12 * s}px Inter, sans-serif`;
@@ -857,10 +898,10 @@
         });
 
         drawRoundRect(ctx, padX, qrFooterY, contentW, qrFooterH, 20 * s);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "rgba(255,255,255,0.96)";
         ctx.fill();
-        ctx.lineWidth = 1.4 * s;
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.5 * s;
+        ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
         ctx.stroke();
 
         const qrSize = 104 * s;
