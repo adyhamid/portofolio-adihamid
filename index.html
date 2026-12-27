@@ -621,7 +621,6 @@
         ctx.strokeStyle = "rgba(30, 64, 175, 0.22)";
         ctx.stroke();
 
-        // Kotak biru tetap ukuran semula; foto di dalamnya diperbesar (zoom-in) agar bagian putih/miring foto terpotong keluar bingkai
         const photoW = 248 * s;
         const photoH = heroH - 20 * s;
         const photoX = padX + contentW - photoW - 14 * s;
@@ -642,13 +641,28 @@
           ctx.save();
           drawRoundRect(ctx, photoX, photoY, photoW, photoH, 18 * s);
           ctx.clip();
-          const zoom = 1.24;
-          const baseRatio = Math.max(photoW / photoImg.naturalWidth, photoH / photoImg.naturalHeight);
-          const dw = photoImg.naturalWidth * baseRatio * zoom;
-          const dh = photoImg.naturalHeight * baseRatio * zoom;
+
+          const srcW = photoImg.naturalWidth;
+          const srcH = photoImg.naturalHeight;
+          const cropBottom = Math.min(srcH * 0.08, 90);
+          const effectiveSrcH = Math.max(1, srcH - cropBottom);
+
+          const padTop = 8 * s;
+          const padSide = 6 * s;
+          const ratio = Math.min(
+            (photoW - padSide * 2) / srcW,
+            (photoH - padTop) / effectiveSrcH
+          );
+          const dw = srcW * ratio;
+          const dh = effectiveSrcH * ratio;
           const dx = photoX + (photoW - dw) / 2;
-          const dy = photoY + photoH - dh + 18 * s;
-          ctx.drawImage(photoImg, dx, dy, dw, dh);
+          const dy = photoY + padTop;
+
+          ctx.drawImage(
+            photoImg,
+            0, 0, srcW, effectiveSrcH,
+            dx, dy, dw, dh
+          );
           ctx.restore();
         }
 
